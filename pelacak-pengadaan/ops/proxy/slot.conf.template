@@ -1,0 +1,23 @@
+# slot: __SLOT__
+# Dibuat ops/deploy.sh atau ops/rollback.sh. Jangan diubah manual.
+# keepalive_timeout harus lebih pendek dari keep-alive Node (5 detik): kalau tidak, nginx bisa memakai
+# koneksi yang baru saja ditutup Node, dan request itu gagal 502.
+upstream pelacak_api {
+  server __SLOT__-api:3000;
+  keepalive 32;
+  keepalive_timeout 3s;
+}
+upstream pelacak_web {
+  server __SLOT__-web:8080;
+  keepalive 32;
+  keepalive_timeout 3s;
+}
+server {
+  listen 80 default_server;
+  location /api/ {
+    proxy_pass http://pelacak_api;
+  }
+  location / {
+    proxy_pass http://pelacak_web;
+  }
+}

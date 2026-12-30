@@ -18,12 +18,13 @@ export async function createApp(
   });
   app.setGlobalPrefix('api');
   app.disable('x-powered-by');
-  // Percayai X-Forwarded-For hanya dari proxy sendiri (TRUST_PROXY berisi alamat/subnet proxy).
+  // Percayai X-Forwarded-For hanya dari proxy sendiri: TRUST_PROXY berisi jumlah hop atau alamat/subnet proxy.
   app.set('trust proxy', cfg.trustProxy);
   app.use((req: Request, res: Response, next: NextFunction) => {
     req.ctx = { requestId: randomUUID(), session: null };
     res.setHeader('X-Request-Id', req.ctx.requestId);
     res.setHeader('X-App-Version', cfg.build.version);
+    if (cfg.slot) res.setHeader('X-App-Slot', cfg.slot);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
     next();

@@ -17,7 +17,10 @@ export interface Config {
   db: { host: string; port: number; database: string; user: 'app_api'; password: string; poolMax: number };
   /** Asal halaman aplikasi yang boleh mengirim request pengubah data (cek Origin). */
   appOrigins: string[];
-  trustProxy: string | false;
+  /** false, jumlah hop proxy (angka), atau daftar alamat/subnet proxy. */
+  trustProxy: string | number | false;
+  /** Slot blue-green tempat proses ini berjalan; null di development dan uji. */
+  slot: 'blue' | 'green' | null;
   storagePath: string;
   migrationsDir: string;
   apiPort: number;
@@ -47,6 +50,7 @@ const schema = z.object({
         .min(1, 'APP_ORIGIN wajib diisi'),
     ),
   TRUST_PROXY: z.string().default(''),
+  APP_SLOT: z.enum(['', 'blue', 'green'], 'APP_SLOT harus blue, green, atau kosong').default(''),
   STORAGE_PATH: z.string().min(1).default('/data/files'),
   MIGRATIONS_DIR: z.string().min(1).default('/app/db/migrations'),
   API_PORT: z.coerce.number().int().positive().default(3000),
@@ -93,7 +97,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       poolMax: e.DB_POOL_MAX,
     },
     appOrigins: e.APP_ORIGIN.map((u) => new URL(u).origin),
-    trustProxy: e.TRUST_PROXY === '' ? false : e.TRUST_PROXY,
+    // Angka = jumlah proxy di depan API (proxy aplikasi, lalu proxy kampus). Selain itu daftar alamat/subnet.
+    trustProxy:
+      e.TRUST_PROXY === '' ? false : /^\d+$/.test(e.TRUST_PROXY) ? Number(e.TRUST_PROXY) : e.TRUST_PROXY,
+    slot: e.APP_SLOT === '' ? null : e.APP_SLOT,
     storagePath: e.STORAGE_PATH,
     migrationsDir: e.MIGRATIONS_DIR,
     apiPort: e.API_PORT,

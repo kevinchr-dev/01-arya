@@ -52,5 +52,6 @@ Node 26 (`.nvmrc`). Jalankan dari folder `pelacak-pengadaan/`.
 - **Uji browser:** `E2E_ADMIN_USER=.. E2E_ADMIN_PASSWORD=.. npm run test:e2e` terhadap `npm run dev` yang menyala. Screenshot ada di `test-results/screens/`.
 - **Uji infrastruktur** (project compose terpisah, tidak menyentuh development): `sh ops/uji/folder-bersih.sh`, `pemulihan.sh`, `kill-db.sh`, `jadwal-backup.sh` (menunggu sekitar 2 menit), dan `app-env.sh <tag image>`.
 - **Format:** `npm run format`.
-- **Image produksi:** `npm run build:images`. Tag-nya `<versi>-<commit pendek>`, tidak pernah `latest`.
+- **Image produksi:** `npm run build:images` (isi folder sekarang) atau `sh scripts/build-images.sh <commit>`. Tag-nya `<versi>-<commit pendek>`, tidak pernah `latest`.
+- **Stage/production:** `ops/deploy.sh <commit>`, `ops/rollback.sh`, `ops/status.sh` (lingkungan dari `ENV_FILE`, bawaannya `.env`). Uji lengkapnya `sh ops/uji/bluegreen.sh` (sekitar 5 menit).
 - **Migrasi baru:** buat `db/migrations/NNNN_nama.sql` dengan nomor berikutnya, tambahkan ujinya di `db/tests/uji_skema.sql`, terapkan dengan `docker compose run --rm migrate`, lalu perbarui tipe dengan `npm run db:types` (hasilnya `apps/api/src/db/types.ts`, di-commit).

@@ -62,6 +62,16 @@ describe('isian lain', () => {
     ).toThrow(/APP_ORIGIN/);
     expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: '' })).toThrow(/APP_ORIGIN/);
   });
+  it('TRUST_PROXY angka berarti jumlah hop proxy; selain itu daftar alamat', () => {
+    expect(loadConfig({ ...base, APP_ENV: 'stage', TRUST_PROXY: '2' }).trustProxy).toBe(2);
+    expect(loadConfig({ ...base, APP_ENV: 'stage', TRUST_PROXY: '10.0.0.5' }).trustProxy).toBe('10.0.0.5');
+    expect(loadConfig({ ...base, APP_ENV: 'stage', TRUST_PROXY: '' }).trustProxy).toBe(false);
+  });
+  it('APP_SLOT hanya blue, green, atau kosong', () => {
+    expect(loadConfig({ ...base, APP_ENV: 'stage', APP_SLOT: 'green' }).slot).toBe('green');
+    expect(loadConfig({ ...base, APP_ENV: 'stage' }).slot).toBe(null);
+    expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_SLOT: 'merah' })).toThrow(/APP_SLOT/);
+  });
   it('info build wajib terbaca', () => {
     expect(() =>
       loadConfig({ ...base, APP_ENV: 'stage', BUILD_INFO_PATH: join(dir, 'tidak-ada.json') }),

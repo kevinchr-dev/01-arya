@@ -45,6 +45,8 @@ E2E_ADMIN_USER=dimas E2E_ADMIN_PASSWORD=... npm run test:e2e   # Playwright, ter
 
 Uji infrastruktur di `ops/uji/` berjalan di project compose terpisah, jadi database development tidak tersentuh. Lihat keterangan di awal setiap file.
 
+Stage dan production (blue-green, `ops/deploy.sh`): lihat `docs/OPERASI.md` bagian 4, termasuk cara memasang pertama kali.
+
 # Database
 
 PostgreSQL 18. File di `db/migrations` adalah sumber kebenaran skema.

@@ -1,0 +1,62 @@
+# Satu slot aplikasi (blue atau green): web, api, worker.
+# Dijalankan ops/deploy.sh sebagai project <project>-<slot>, menempel ke network milik compose.yaml.
+# Database dan penyimpanan file dipakai bersama kedua slot.
+# Variabel dari ops/deploy.sh: SLOT, IMAGE_TAG, CORE_NETWORK, FILES_VOLUME. Sisanya dari .env.
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:?isi APP_ENV di .env}
+  APP_SLOT: ${SLOT:?}
+  DB_HOST: db
+  DB_NAME: ${DB_NAME:-pengadaan}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:?isi APP_DB_PASSWORD di .env}
+  APP_ORIGIN: ${APP_ORIGIN:?isi APP_ORIGIN (alamat publik aplikasi) di .env}
+  # Jumlah proxy di depan API: 1 = proxy aplikasi saja, 2 = proxy aplikasi + proxy kampus.
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+
+services:
+  api:
+    image: pelacak-api:${IMAGE_TAG:?}
+    restart: unless-stopped
+    init: true
+    environment: *api-env
+    volumes:
+      - files:/data/files
+    networks:
+      core:
+        aliases: ["${SLOT}-api"]
+    stop_grace_period: 35s
+
+  web:
+    image: pelacak-web:${IMAGE_TAG:?}
+    restart: unless-stopped
+    init: true
+    environment:
+      APP_ENV: ${APP_ENV:?}
+    networks:
+      core:
+        aliases: ["${SLOT}-web"]
+    stop_grace_period: 35s
+
+  # Dinyalakan terpisah (langkah 8 deploy), setelah proxy pindah dan worker lama dimatikan.
+  worker:
+    image: pelacak-api:${IMAGE_TAG:?}
+    profiles: [worker]
+    restart: unless-stopped
+    init: true
+    command: ["node", "apps/api/dist/worker.js"]
+    environment: *api-env
+    volumes:
+      - files:/data/files
+    networks:
+      - core
+    stop_grace_period: 35s
+
+networks:
+  core:
+    external: true
+    name: ${CORE_NETWORK:?}
+
+volumes:
+  files:
+    external: true
+    name: ${FILES_VOLUME:?}

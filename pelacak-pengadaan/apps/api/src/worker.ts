@@ -7,7 +7,9 @@ import { Database } from './db/database.js';
 import { createPool } from './db/pool.js';
 
 const cfg = loadConfigOrExit();
-const db = new Database(createPool({ ...cfg.db, poolMax: 2 }, 'pelacak-worker'));
+const db = new Database(
+  createPool({ ...cfg.db, poolMax: 2 }, cfg.slot ? `pelacak-${cfg.slot}-worker` : 'pelacak-worker'),
+);
 let release: (() => Promise<void>) | null = null;
 let stopping = false;
 

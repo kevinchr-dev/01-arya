@@ -22,6 +22,7 @@ export default tseslint.config(
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         fetch: 'readonly',
+        AbortSignal: 'readonly',
         navigator: 'readonly',
         document: 'readonly',
         window: 'readonly',

@@ -7,8 +7,8 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 | Tahap | Status |
 |---|---|
 | 0. Skema database | Selesai. Diuji di PostgreSQL 18 lewat Docker (`db/migrate.sh` asli dan `uji_skema.sql`) |
-| 1. Fondasi | Selesai 2026-12-30, menunggu persetujuan pemilik. CI GitHub belum pernah berjalan (repo belum punya remote) |
-| 2. Blue-green | Belum |
+| 1. Fondasi | Selesai 2026-12-30. CI GitHub belum pernah berjalan (repo belum punya remote) |
+| 2. Blue-green | Selesai 2026-12-30, menunggu persetujuan pemilik. Diuji di komputer pengembang, belum di server sungguhan |
 | 3. Project dan board | Belum |
 | 4. Follow up dan detail | Belum |
 | 5. Admin | Belum |
@@ -37,12 +37,12 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah melewati jalur deploy yang sama. Ikuti `docs/OPERASI.md`.
 
 **Selesai jika**
-- [ ] Deploy dari blue ke green selagi ada request terus-menerus, **tanpa satu pun request gagal**, termasuk request lambat (20 detik) yang sedang berjalan
-- [ ] Versi yang sengaja dirusak berhenti sebelum proxy dipindah, dan pengguna tetap di versi lama
-- [ ] Rollback mengembalikan versi lama, dan pengguna tidak perlu login ulang
-- [ ] Dua `deploy.sh` bersamaan: yang kedua ditolak
-- [ ] Hanya satu worker yang bekerja, sebelum, selama, dan sesudah deploy
-- [ ] `status.sh` dan tabel `deployments` sesuai dengan yang terjadi
+- [x] Deploy dari blue ke green selagi ada request terus-menerus, **tanpa satu pun request gagal**, termasuk request lambat (20 detik) yang sedang berjalan. `ops/uji/bluegreen.sh`
+- [x] Versi yang sengaja dirusak berhenti sebelum proxy dipindah, dan pengguna tetap di versi lama. `ops/uji/bluegreen.sh`
+- [x] Rollback mengembalikan versi lama, dan pengguna tidak perlu login ulang. `ops/uji/bluegreen.sh`
+- [x] Dua `deploy.sh` bersamaan: yang kedua ditolak. `ops/uji/bluegreen.sh`
+- [x] Hanya satu worker yang bekerja, sebelum, selama, dan sesudah deploy. `ops/uji/bluegreen.sh`
+- [x] `status.sh` dan tabel `deployments` sesuai dengan yang terjadi. `ops/uji/bluegreen.sh`
 
 ## 3. Project dan board
 - `GET /config`, board kedua tampilan, panduan prioritas, form project baru, tambah paket.

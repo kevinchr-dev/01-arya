@@ -33,6 +33,7 @@ export function testConfig(
     appOrigins: [ORIGIN],
     // Uji mengirim X-Forwarded-For dari "proxy" di loopback, supaya setiap uji punya IP sendiri.
     trustProxy: 'loopback',
+    slot: null,
     storagePath: process.env.TMPDIR ?? '/tmp',
     migrationsDir: new URL('../../../db/migrations', import.meta.url).pathname,
     apiPort: 0,

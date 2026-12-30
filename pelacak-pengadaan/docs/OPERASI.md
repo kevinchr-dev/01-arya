@@ -56,7 +56,8 @@ pengguna --> proxy
 ```
 
 ### Susunan
-- `compose.yaml`: `db`, `migrate`, `maintenance`, `proxy`. Tidak disentuh saat deploy aplikasi.
+- `compose.yaml`: `db`, `migrate`, `maintenance`, `proxy`. Tidak disentuh saat deploy aplikasi. `proxy` (nginx) hanya menyala dengan `COMPOSE_PROFILES=bluegreen`, jadi tidak ikut di development.
+- HTTPS dipegang **proxy kampus** di depan. Proxy aplikasi cukup HTTP di `PROXY_BIND:PROXY_PORT`. `TRUST_PROXY=2` (proxy aplikasi + proxy kampus) supaya IP di log adalah IP pengguna dan tidak bisa dipalsukan.
 - `compose.app.yaml`: `web`, `api`, `worker` untuk satu slot, dijalankan sebagai project `pelacak-<env>-blue` dan `pelacak-<env>-green`, menempel ke network milik `compose.yaml`.
 - Slot aktif ditentukan satu file konfigurasi proxy. Penggantiannya atomik (tulis file baru, periksa konfigurasinya, `mv`, lalu reload tanpa memutus koneksi).
 
@@ -67,8 +68,8 @@ Berhenti di langkah pertama yang gagal. Sampai langkah 7, pengguna tidak terpeng
 3. Pastikan backup terakhir yang berhasil berumur di bawah 26 jam dan pengarsipan WAL sehat. Kalau tidak, jalankan `db/backup/backup.sh` dulu. Lalu catat waktu saat ini sampai detik: itulah titik pemulihan kalau migrasinya merusak data.
 4. Jalankan migrasi.
 5. Nyalakan slot yang menganggur dengan image baru, **tanpa worker**.
-6. Tunggu `GET /api/health/ready`, lalu uji singkat langsung ke slot itu: halaman web, login akun uji, `GET /api/auth/me`, dan `GET /api/board` setelah board ada.
-7. Pindahkan proxy, lalu periksa sekali lagi lewat alamat publik bahwa `X-App-Version` sudah versi baru.
+6. Tunggu `GET /api/health/ready`, lalu uji singkat langsung ke slot itu: halaman web, login akun uji, `GET /api/auth/me`, dan `GET /api/board` setelah board ada. Akun uji (`DEPLOY_CHECK_USER`, tanpa izin apa pun) dibuat otomatis saat deploy pertama dan tidak pernah diubah dari skrip.
+7. Pindahkan proxy, lalu periksa sekali lagi lewat proxy aplikasi bahwa `X-App-Version` dan `X-App-Slot` sudah yang baru. Alamat publik (proxy kampus) tidak diperiksa dari skrip, karena belum tentu terjangkau dari server.
 8. Matikan worker lama, nyalakan worker baru.
 9. Catat ke `deployments`. Kegagalan juga dicatat.
 
@@ -80,11 +81,23 @@ Pindahkan proxy ke slot sebelumnya, tukar worker, catat. **Database tidak ikut m
 ### `ops/status.sh`
 Slot aktif, versi dan kesehatan kedua slot, migrasi terakhir, lima deploy terakhir.
 
+### Memasang pertama kali (stage atau production)
+```sh
+cp .env.example .env    # APP_ENV=stage atau production, password acak, dan bagian "Stage dan production"
+docker compose up -d    # db, migrate, maintenance, proxy (menjawab 503 sampai deploy pertama)
+ops/deploy.sh <commit>  # deploy pertama ke blue
+docker exec -it pelacak-<env>-blue-api-1 node apps/api/dist/cli.js buat-admin --username <u> --nama "<nama>"
+```
+Stage dan production di server yang sama: dua folder (atau dua file `.env` dengan `ENV_FILE=...`), masing-masing dengan `DB_PORT`, `PROXY_PORT`, dan `BACKUP_PATH` sendiri.
+
+### Kenapa proxy tanpa keep-alive ke klien
+Saat reload, nginx menutup koneksi keep-alive yang sedang menganggur. Request yang dikirim klien tepat pada saat itu hilang; ini terbukti di `ops/uji/bluegreen.sh` (6 dari sekitar 20.000 request). Karena yang terhubung ke proxy aplikasi adalah proxy kampus, bukan browser, setiap request memakai koneksi sendiri (`keepalive_timeout 0`). Koneksi ke slot tetap keep-alive, dengan batas 3 detik, lebih pendek dari keep-alive Node (5 detik), supaya tidak ada 502 karena koneksi yang baru ditutup Node.
+
 ### Aturan migrasi
 Versi lama masih berjalan saat migrasi sudah masuk. Setiap migrasi harus **aman untuk versi sebelumnya**:
 - Boleh langsung: tabel baru, kolom baru yang boleh kosong atau punya nilai bawaan, view baru, indeks baru.
 - Menghapus atau mengganti nama kolom, tabel, atau view, dan memperketat aturan: bagi menjadi dua rilis. Rilis pertama menambah yang baru dan berhenti memakai yang lama. Rilis berikutnya baru menghapus.
-- Uji otomatis: jalankan uji API **versi rilis sebelumnya** terhadap database yang sudah dimigrasi.
+- Uji otomatis: jalankan uji API **versi rilis sebelumnya** terhadap database yang sudah dimigrasi. Belum ada rilis sebelumnya, jadi uji ini dibuat bersama migrasi pertama sesudah rilis pertama.
 
 Migrasi yang dibuat sebelum rilis pertama (0001 sampai 0011) belum terikat aturan ini. Walaupun begitu, 0011 sudah ditulis aman: hanya menambah kolom dengan nilai bawaan dan baris `settings`.
 

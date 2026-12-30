@@ -4,7 +4,7 @@ import { Database } from './db/database.js';
 import { createPool } from './db/pool.js';
 
 const cfg = loadConfigOrExit();
-const db = new Database(createPool(cfg.db, 'pelacak-api'));
+const db = new Database(createPool(cfg.db, cfg.slot ? `pelacak-${cfg.slot}-api` : 'pelacak-api'));
 const app = await createApp(cfg, db);
 await app.listen(cfg.apiPort, '0.0.0.0');
 console.log(`API ${cfg.build.version} (${cfg.appEnv}) mendengar di port ${cfg.apiPort}`);
