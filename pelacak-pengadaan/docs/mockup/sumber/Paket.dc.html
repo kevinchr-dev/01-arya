@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Detail paket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:#1D1D1F}a:hover{color:#0066CC}
+button,input,select,textarea{font-family:inherit;color:inherit}
+::placeholder{color:#6E6E73;opacity:1}
+:focus-visible{outline:3px solid #66A3E0;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0 !important}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:#8E8E93;position:relative;vertical-align:middle;cursor:pointer}
+.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw:checked{background:#248A3D}.sw:checked::before{left:22px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F7; color: #1D1D1F; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+<aside style="flex: 1 1 240px; box-sizing: border-box; padding: 24px 16px 20px; background: #EBEBEF; border-right: 1px solid #DCDCE1; display: flex; flex-direction: column; gap: 20px">
+<span style="padding: 0 12px; font-size: 17px; font-weight: 600">Pelacak Pengadaan</span>
+<nav aria-label="Menu utama" style="display: flex; flex-direction: column; gap: 2px">
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #DCDCE1; font-size: 17px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="4" height="14" rx="1.5"/><rect x="8" y="3" width="4" height="9" rx="1.5"/><rect x="14" y="3" width="4" height="11" rx="1.5"/></svg>Board</a>
+<a href="Log.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 400; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>Log</a>
+<a href="Admin.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 400; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h9M15 6h3M2 14h3M9 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>Admin</a>
+
+</nav>
+<div style="margin-top: auto; padding: 0 12px; color: #5F5F64"><span style="color: #1D1D1F; font-weight: 500">Dimas</span><br>Admin</div>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0">
+<main style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 36px 32px 56px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<a href="Main.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #0066CC; text-decoration: none; font-size: 17px"><svg aria-hidden="true" width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Board</a>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
+<div><h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Access point Gedung A</h1><div style="margin-top: 4px; font-size: 17px; color: #6E6E73">Paket Barang, 2 RF</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #E4E4E9; color: #1D1D1F; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer">Tunda</button><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #E4E4E9; color: #1D1D1F; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer">Pindah tahap</button><button type="button" onClick="{{openFu}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: #0066CC; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer">Follow up</button></div>
+</div>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 30px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px">
+<div><div style="font-size: 17px; color: #6E6E73">Bola sedang di</div><div style="font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Finance</div></div>
+<div style="text-align: right"><div style="font-size: 22px; font-weight: 600; color: #C4281C">Terlewat 4 hari 1 jam</div><div style="color: #6E6E73">14 hari 1 jam dari target 10 hari. Batasnya 21 Des, 09.20</div></div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 720px; display: flex; flex-direction: column; gap: 8px">
+<div role="img" aria-label="Urutan pemegang bola dalam hari kerja: Internal 3, Vendor 6, Internal 2, Finance 8, Internal 18 jam, Finance 14" style="display: flex; gap: 3px; border-radius: 10px; overflow: hidden; font-weight: 600; text-align: center">
+<div style="flex: 3 1 0; padding: 9px 0; background: #5452C4; color: #FFFFFF">3</div>
+<div style="flex: 6 1 0; padding: 9px 0; background: #8AD3C6">6</div>
+<div style="flex: 2 1 0; padding: 9px 0; background: #5452C4; color: #FFFFFF">2</div>
+<div style="flex: 8 1 0; padding: 9px 0; background: #F7AE4D">8</div>
+<div style="flex: 1 1 0; padding: 9px 0; background: #5452C4; color: #FFFFFF; font-size: 12px">18j</div>
+<div style="flex: 14 1 0; padding: 9px 0; background: #F7AE4D">14</div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6E6E73"><span>Mulai 9 November</span><span>Hari ini, total 34 hari 1 jam</span></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px">
+<div><div style="display: flex; align-items: center; gap: 8px; color: #6E6E73"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #F7AE4D"></span>Finance</div><div style="font-size: 26px; font-weight: 600">22 hari 1 jam</div><div style="color: #6E6E73">4 follow up, 1 janji meleset</div></div>
+<div><div style="display: flex; align-items: center; gap: 8px; color: #6E6E73"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #8AD3C6"></span>Vendor</div><div style="font-size: 26px; font-weight: 600">6 hari</div><div style="color: #6E6E73">Menunggu penawaran</div></div>
+<div><div style="display: flex; align-items: center; gap: 8px; color: #6E6E73"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #5452C4"></span>Internal</div><div style="font-size: 26px; font-weight: 600">5 hari 23 jam</div><div style="color: #6E6E73">Spesifikasi, pembanding, RF</div></div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<section style="flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Riwayat</h2>
+<div role="group" aria-label="Saring riwayat" style="display: flex; padding: 2px; border-radius: 12px; background: #E4E4E9">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500; background: {{f.bg}}; box-shadow: {{f.sh}}">{{f.label}}</button></sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden; padding: 0 22px">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="6">
+<article style="padding: 18px 0; border-top: {{e.line}}; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px"><h3 style="margin: 0; font-size: 17px; font-weight: 600">{{e.title}}</h3><span style="color: #6E6E73">{{e.date}}, {{e.time}}</span></div>
+<div>{{e.body}}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px"><span style="font-weight: 500; color: {{e.flagFg}}">{{e.flag}}</span><button type="button" onClick="{{e.toggle}}" aria-expanded="{{e.open}}" style="min-height: 44px; margin: -6px -12px -10px 0; padding: 0 12px; border: 0; background: transparent; color: #0066CC; cursor: pointer">{{e.word}}</button></div>
+<sc-if value="{{e.open}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 6px; padding: 14px 16px; border-radius: 12px; background: #F5F5F7; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{e.next}}" hint-placeholder-val="{{ true }}"><div><span style="color: #6E6E73">Tindak lanjut</span><br>{{e.next}}</div></sc-if>
+<div><span style="color: #6E6E73">Bukti</span><br>{{e.file}}</div>
+<div style="font-size: 13px; color: #6E6E73">Entri #{{e.no}}, lanjutan dari #{{e.prev}}. Dicatat {{e.by}}, {{e.rec}}.</div>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</div>
+<a href="Log.dc.html" style="align-self: flex-start; display: flex; align-items: center; min-height: 44px; color: #0066CC; text-decoration: none; font-size: 17px">Lihat 7 kejadian sebelumnya</a>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 26px; padding-top: 4px">
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Janji Finance</h2><div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px"><span>PO terbit 30 Des</span><span style="color: #6E6E73">Menunggu</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>PO terbit 18 Des</span><span style="color: #C4281C; font-weight: 500">Meleset</span></div>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">RF dan PO/SPK</h2><div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px"><span>RF-2026-0142<br><span style="font-size: 14px; color: #6E6E73">24 unit access point</span></span><span style="color: #6E6E73">Menunggu PO</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>RF-2026-0144<br><span style="font-size: 14px; color: #6E6E73">Kabel dan bracket</span></span><span style="color: #6E6E73">Menunggu PO</span></div>
+</div><button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #0066CC; font-size: 17px; cursor: pointer">Tambah RF</button></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Informasi</h2><div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px"><span>Tahap</span><span style="color: #6E6E73">Proses finance</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>Due date</span><span style="color: #6E6E73">29 Januari 2027</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>Prioritas</span><span style="color: #6E6E73">P2, Tinggi</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>PIC</span><span style="color: #6E6E73">Dimas</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA"><span>Vendor</span><span style="color: #6E6E73">PT Contoh Jaringan</span></div>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Paket lain di project ini</h2><div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px"><span>Jasa<br><span style="font-size: 14px; color: #6E6E73">SPK-2026-0097</span></span><span style="color: #6E6E73">Menunggu Barang</span></div>
+</div><button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #0066CC; font-size: 17px; cursor: pointer">Tambah paket</button></section>
+</aside>
+</div>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-modal="true" aria-label="Form follow up" style="position: fixed; inset: 0; z-index: 20; overflow-y: auto; box-sizing: border-box; padding: 32px 16px; background: rgba(0,0,0,0.38)"><div style="max-width: 680px; margin: 0 auto; border-radius: 24px; overflow: hidden; background: #F5F5F7"><dc-import name="FollowUp" on-close="{{closeFu}}" hint-size="100%,1300px"></dc-import></div></div></sc-if>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: 'all', open: { 14: true } }; }
+  renderVals() {
+    const wait = { flagFg: '#6E6E73' }, bad = { flagFg: '#C4281C' };
+    const ev = [
+      { no: 14, prev: 13, k: 'fu', date: '23 Des', time: '10.15', title: 'Telepon ke Bu Rina', flag: 'Dijanjikan 30 Des', ...wait, body: 'Negosiasi harga sudah selesai, PO menunggu tanda tangan.', next: 'Tanya kepastian PO pada 28 Des, oleh Dimas', file: 'ringkasan-telepon-wa.png', by: 'Dimas', rec: '23 Des 10.22' },
+      { no: 13, prev: 12, k: 'fu', date: '22 Des', time: '09.05', title: 'WhatsApp ke Bu Rina', flag: 'Belum direspons', ...wait, body: 'Menanyakan PO yang dijanjikan terbit 18 Des.', next: 'Telepon besok pagi, oleh Dimas', file: 'wa-finance-22-des.png', by: 'Dimas', rec: '22 Des 09.07' },
+      { no: 12, prev: 11, k: 'fu', date: '14 Des', time: '13.40', title: 'WhatsApp ke Bu Rina', flag: 'Janji 18 Des meleset', ...bad, body: 'RF sedang negosiasi harga dengan vendor. PO dijanjikan Jumat 18 Des.', next: 'Cek PO pada 18 Des, oleh Sari', file: 'wa-finance-14-des.png', by: 'Sari', rec: '14 Des 13.52' },
+      { no: 11, prev: 10, k: 'mv', date: '7 Des', time: '09.20', title: 'Internal ke Finance', body: 'RF diajukan kembali setelah lampiran dilengkapi. Tertahan 18 jam di Internal.', file: 'tanda-terima-rf.pdf', by: 'Dimas', rec: '7 Des 09.24' },
+      { no: 10, prev: 9, k: 'mv', date: '4 Des', time: '15.10', title: 'Finance ke Internal', flag: 'Diinput terlambat', ...wait, body: 'RF dikembalikan karena pembanding belum ditandatangani. Tertahan 8 hari di Finance.', file: 'email-pengembalian-rf.pdf', by: 'Dimas', rec: '7 Des 08.45' },
+      { no: 9, prev: 8, k: 'fu', date: '1 Des', time: '11.00', title: 'Email ke Bu Rina', flag: 'Dijawab', ...wait, body: 'RF masih dalam antrean review.', next: 'Follow up lagi pada 4 Des, oleh Dimas', file: 'email-finance-1-des.pdf', by: 'Dimas', rec: '1 Des 11.12' },
+      { no: 8, prev: 7, k: 'mv', date: '24 Nov', time: '14.30', title: 'Internal ke Finance', body: 'RF-2026-0142 diajukan.', file: 'rf-2026-0142.pdf', by: 'Dimas', rec: '24 Nov 14.41' }
+    ];
+    const f = this.state.f;
+    const filters = [['all', 'Semua'], ['fu', 'Follow up'], ['mv', 'Perpindahan']].map(([id, label]) => ({ label, on: f === id, bg: f === id ? '#FFFFFF' : 'transparent', sh: f === id ? '0 1px 4px rgba(0,0,0,0.16)' : 'none', pick: () => this.setState({ f: id }) }));
+    return { sheet: !!this.state.fu, openFu: () => this.setState({ fu: true }), closeFu: () => this.setState({ fu: false }), filters, events: ev.filter((e) => f === 'all' || e.k === f).map((e, i) => { const open = !!this.state.open[e.no]; return { ...e, open, flag: e.flag || '', flagFg: e.flagFg || '#6E6E73', line: i ? '1px solid #E5E5EA' : '0', word: open ? 'Tutup' : 'Detail', toggle: () => this.setState((p) => ({ open: { ...p.open, [e.no]: !open } })) }; }) };
+  }
+}
+</script>
+</body>
+</html>

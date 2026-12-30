@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Admin panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:#1D1D1F}a:hover{color:#0066CC}
+button,input,select,textarea{font-family:inherit;color:inherit}
+::placeholder{color:#6E6E73;opacity:1}
+:focus-visible{outline:3px solid #66A3E0;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0 !important}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:#8E8E93;position:relative;vertical-align:middle;cursor:pointer}
+.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw:checked{background:#248A3D}.sw:checked::before{left:22px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F7; color: #1D1D1F; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+<aside style="flex: 1 1 240px; box-sizing: border-box; padding: 24px 16px 20px; background: #EBEBEF; border-right: 1px solid #DCDCE1; display: flex; flex-direction: column; gap: 20px">
+<span style="padding: 0 12px; font-size: 17px; font-weight: 600">Pelacak Pengadaan</span>
+<nav aria-label="Menu utama" style="display: flex; flex-direction: column; gap: 2px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 400; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="4" height="14" rx="1.5"/><rect x="8" y="3" width="4" height="9" rx="1.5"/><rect x="14" y="3" width="4" height="11" rx="1.5"/></svg>Board</a>
+<a href="Log.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 400; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>Log</a>
+<a href="Admin.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; font-size: 17px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h9M15 6h3M2 14h3M9 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>Admin</a>
+<div role="group" aria-label="Menu admin" style="display: flex; flex-direction: column; gap: 2px; padding-left: 32px"><sc-for list="{{menu}}" as="m" hint-placeholder-count="6"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; text-align: left; cursor: pointer; font-size: 15px; font-weight: {{m.fw}}; background: {{m.bg}}; color: #1D1D1F">{{m.label}}</button></sc-for></div>
+</nav>
+<div style="margin-top: auto; padding: 0 12px; color: #5F5F64"><span style="color: #1D1D1F; font-weight: 500">Dimas</span><br>Admin</div>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0">
+<main style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 36px 32px 56px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">{{title}}</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-if value="{{add}}" hint-placeholder-val="{{ true }}"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #E4E4E9; color: #1D1D1F; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer">{{add}}</button></sc-if><button type="button" onClick="{{save}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: #0066CC; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer">Simpan</button></div></div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 8px 28px; overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 720px; text-align: left">
+<thead><tr><sc-for list="{{heads}}" as="h" hint-placeholder-count="5"><th scope="col" style="padding: 10px 20px 10px 0; border-bottom: 1px solid #D2D2D7; font-size: 13px; font-weight: 500; color: #6E6E73">{{h}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="padding: 7px 20px 7px 0; border-bottom: 1px solid #E5E5EA; height: 46px">
+<sc-if value="{{c.text}}" hint-placeholder-val="{{ true }}"><span>{{c.v}}</span></sc-if>
+<sc-if value="{{c.input}}" hint-placeholder-val="{{ false }}"><input type="{{c.type}}" aria-label="{{c.label}}" value="{{c.v}}" onChange="{{c.set}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px; width: {{c.w}}"></sc-if>
+<sc-if value="{{c.check}}" hint-placeholder-val="{{ false }}"><input type="checkbox" role="switch" class="sw" aria-label="{{c.label}}" checked="{{c.v}}" onChange="{{c.flip}}"></sc-if>
+</td></sc-for></tr></sc-for></tbody>
+</table>
+</div>
+<div style="padding: 0 4px; font-size: 14px; color: #6E6E73; max-width: 680px">{{desc}}</div>
+<div aria-live="polite" style="padding: 0 4px; font-size: 14px; color: #6E6E73">{{status}}</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { m: 'SLA', ed: {}, dirty: false, saved: false }; }
+  renderVals() {
+    const s = this.state;
+    const T = (v) => ({ k: 't', v }), I = (v) => ({ k: 'i', v }), N = (v) => ({ k: 'n', v }), D = (v) => ({ k: 'd', v }), C = (v) => ({ k: 'c', v });
+    const M = {
+      SLA: { title: 'Target SLA', add: 'Tambah aturan', desc: 'Target dalam hari kerja. Satu hari kerja = 24 jam, Sabtu, Minggu, dan hari libur dilewati. Perubahan berlaku untuk tahap yang dimulai setelah disimpan, jadi laporan lama tidak berubah.',
+        heads: ['Tahap', 'Pemegang', 'P1', 'P2', 'P3', 'P4', 'Peringatan (%)', 'Status'],
+        rows: [['Spesifikasi', 'Internal', 2, 3, 5, 7], ['Penawaran vendor', 'Vendor', 4, 6, 7, 10], ['Pembanding', 'Internal', 3, 4, 5, 7], ['Pengajuan RF', 'Internal', 1, 2, 2, 3], ['Proses finance', 'Finance', 5, 10, 14, 20], ['PO/SPK terbit', 'Finance', 2, 5, 5, 7], ['Pengerjaan vendor', 'Vendor', 14, 30, 30, 45], ['BAST', 'Internal', 2, 3, 3, 5]].map((r) => [T(r[0]), T(r[1]), N(r[2]), N(r[3]), N(r[4]), N(r[5]), N(80), C(true)]) },
+      Prioritas: { title: 'Prioritas', add: 'Tambah tingkat', desc: 'Teks panduan di sini muncul di form project baru dan di board.',
+        heads: ['Kode', 'Nama', 'Pertanyaan penentu', 'Contoh', 'Wajib alasan', 'Status'],
+        rows: [['P1', 'Mendesak', 'Apakah ada layanan yang berhenti sekarang?', 'UPS ruang server mati', true], ['P2', 'Tinggi', 'Apakah ada tanggal pasti yang tidak boleh lewat?', 'Access point untuk awal semester', false], ['P3', 'Terjadwal', 'Apakah dibutuhkan, tetapi tanggalnya fleksibel?', 'Proyektor pengganti', false], ['P4', 'Rendah', 'Apakah tidak ada dampak kalau ditunda?', 'Kursi tambahan untuk lab', false]].map((r) => [T(r[0]), I(r[1]), I(r[2]), I(r[3]), C(r[4]), C(true)]) },
+      'Alur kerja': { title: 'Alur kerja: Tender', add: 'Tambah tahap', desc: 'Nama dan urutan tahap bisa diganti. Tahap yang sudah pernah dipakai hanya bisa dinonaktifkan.',
+        heads: ['Urutan', 'Nama tahap', 'Pemegang awal', 'Bukti wajib', 'Status'],
+        rows: [['Spesifikasi', 'Internal', false], ['Penawaran vendor', 'Vendor', true], ['Pembanding', 'Internal', true], ['Pengajuan RF', 'Internal', true], ['Proses finance', 'Finance', true], ['PO/SPK terbit', 'Finance', true], ['Pengerjaan vendor', 'Vendor', true], ['BAST', 'Internal', true]].map((r, i) => [N(i + 1), I(r[0]), I(r[1]), C(r[2]), C(true)]) },
+      Kalender: { title: 'Kalender kerja', add: 'Tambah hari libur', desc: 'Hari libur dan hari nonaktif tidak dihitung dalam SLA.',
+        heads: ['Tanggal', 'Keterangan', 'Jenis', 'Status'],
+        rows: [[D('2026-12-25'), I('Hari Raya Natal'), T('Libur nasional'), C(true)], [D('2027-01-01'), I('Tahun Baru'), T('Libur nasional'), C(true)], [T('Setiap Sabtu'), I('Akhir pekan'), T('Hari nonaktif'), C(true)], [T('Setiap Minggu'), I('Akhir pekan'), T('Hari nonaktif'), C(true)]] },
+      'Data master': { title: 'Data master', add: 'Tambah pilihan', desc: 'Isi semua pilihan yang muncul di form. Penanda menentukan perilakunya, jadi namanya bebas diganti.',
+        heads: ['Kelompok', 'Nama', 'Penanda', 'Status'],
+        rows: [['Pemegang', 'Finance', 'Pihak luar'], ['Jenis paket', 'Barang', 'Tanpa penanda'], ['Jenis paket', 'Jasa', 'Tanpa penanda'], ['Kanal', 'Telepon', 'Butuh ringkasan tertulis'], ['Alasan tunda', 'Menunggu paket lain', 'Menghentikan SLA'], ['Jenis dokumen', 'BAST', 'Menutup paket']].map((r) => [T(r[0]), I(r[1]), T(r[2]), C(true)]) },
+      Pengguna: { title: 'Pengguna dan hak akses', add: 'Tambah pengguna', desc: 'Hanya untuk internal departemen. Finance dan vendor belum punya akses.',
+        heads: ['Nama', 'Role', 'Lihat log sistem', 'Ubah pengaturan', 'Status'],
+        rows: [[I('Dimas'), T('Admin'), C(true), C(true), C(true)], [I('Sari'), T('Staf'), C(false), C(false), C(true)], [I('Bayu'), T('Staf'), C(false), C(false), C(true)]] },
+      Umum: { title: 'Pengaturan umum', add: '', desc: 'Berlaku untuk seluruh aplikasi.',
+        heads: ['Pengaturan', 'Nilai', 'Satuan'],
+        rows: [[T('Nama aplikasi'), I('Pelacak Pengadaan'), T('Teks')], [T('Urutan kartu di board'), I('Status SLA, prioritas, sisa hari'), T('Dari atas')], [T('Batas ukuran lampiran'), N(20), T('MB per file')], [T('Tandai perlu dikonfirmasi setelah'), N(5), T('Hari kerja tanpa update')], [T('Jam pengingat harian'), I('07.00'), T('WIB')], [T('Simpan log read'), N(12), T('Bulan')]] }
+    };
+    const cur = M[s.m];
+    const rows = cur.rows.map((r, i) => ({ cells: r.map((c, j) => {
+      const id = s.m + i + '-' + j, v = id in s.ed ? s.ed[id] : c.v;
+      const put = (x) => this.setState((p) => ({ ed: { ...p.ed, [id]: x }, dirty: true, saved: false }));
+      const own = c.k !== 't' && cur.heads[j] === 'Status';
+      return { v, text: c.k === 't', input: 'ind'.includes(c.k), check: c.k === 'c',
+        type: c.k === 'n' ? 'number' : c.k === 'd' ? 'date' : 'text', w: cur.heads[j] === 'Pertanyaan penentu' ? '350px' : cur.heads[j] === 'Contoh' ? '250px' : cur.heads[j] === 'Nama' && s.m === 'Prioritas' ? '120px' : c.k === 'n' ? '76px' : c.k === 'd' ? '170px' : '100%',
+        label: cur.heads[j] + ', baris ' + (i + 1), word: own ? (v ? 'Aktif' : 'Nonaktif') : (v ? 'Ya' : 'Tidak'),
+        set: (e) => put(e.target.value), flip: () => put(!v) };
+    }) }));
+    return { title: cur.title, desc: cur.desc, add: cur.add, heads: cur.heads, rows,
+      menu: ['SLA', 'Prioritas', 'Alur kerja', 'Kalender', 'Data master', 'Pengguna', 'Umum'].map((label) => ({ label, on: s.m === label, bg: s.m === label ? '#DCDCE1' : 'transparent', fw: s.m === label ? 600 : 400, pick: () => this.setState({ m: label }) })),
+      save: () => this.setState({ dirty: false, saved: true }),
+      status: s.dirty ? 'Ada perubahan yang belum disimpan.' : s.saved ? 'Tersimpan dan tercatat di log sistem.' : 'Setiap perubahan tercatat di log sistem.' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+# Lingkungan, versi, dan deploy
+
+## 1. Mode aplikasi
+Satu variabel, `APP_ENV`, dengan tiga nilai: `development`, `stage`, `production`.
+
+- Wajib diisi. Nilai kosong atau lain membuat API, worker, dan skrip **berhenti saat mulai** dengan pesan yang jelas. Jangan pernah menganggapnya `development` secara diam-diam.
+- `APP_ENV` dibaca saat container **berjalan**, bukan saat build. Image yang sama persis dipakai di stage lalu production. Web mengambil mode dari `GET /api/config`, bukan dari variabel Vite.
+- `NODE_ENV` bukan penggantinya. Image hasil build selalu `NODE_ENV=production`, di stage sekalipun.
+- Hanya satu modul yang membaca `process.env`. Bagian lain memakai objek konfigurasi yang sudah divalidasi.
+- Setiap lingkungan punya database, volume, password, dan file `.env` sendiri.
+
+| Perilaku | development | stage | production |
+|---|---|---|---|
+| `/dev` dan `/api/dev/info` | Ada | 404 | 404 |
+| Tanda lingkungan di layar | "Development" | "Stage" | Tidak ada |
+| Data contoh (`npm run seed:demo`) | Boleh | Ditolak | Ditolak |
+| Detail error teknis di respons | Boleh | Tidak | Tidak |
+| Cookie `Secure` dan HTTPS | Opsional | Wajib | Wajib |
+| Deploy blue-green | Tidak, pakai hot reload | Ya | Ya |
+
+Isi `.env` tidak pernah masuk ke image, log, atau halaman `/dev`.
+
+## 2. Versi
+- Nomor versi dari `package.json` di root, mengikuti SemVer.
+- Saat build, image menerima versi, commit lengkap, nama cabang, waktu build (UTC), dan nama migrasi terakhir yang dibawanya.
+- Image diberi tag commit. **Jangan memakai `latest`** untuk deploy.
+- API mengirim header `X-App-Version`. Kalau berbeda dari versi web yang sedang terbuka, tampilkan "Versi baru tersedia" dengan tombol muat ulang. Jangan memuat ulang otomatis, karena form yang sedang diisi akan hilang.
+
+## 3. Halaman `/dev` (mockup `19`)
+Hanya saat `APP_ENV=development`. Di mode lain, rute web dan API menjawab 404 yang sama dengan alamat yang tidak ada. Pemeriksaannya di server.
+
+| Kelompok | Isi |
+|---|---|
+| Aplikasi | Versi, waktu build, mode, commit dan cabang, cocok tidaknya versi API dan web, versi Node.js, menyala sejak |
+| Database | Status dan lama respons, versi PostgreSQL, migrasi terakhir dan waktunya (`schema_migrations`), migrasi yang dibawa image tetapi belum dijalankan, ukuran |
+| Pendukung | Worker aktif atau tidak, penyimpanan file bisa ditulis dan sisa ruang, backup terakhir dan hasilnya (`system_logs`, job `backup`) |
+| Kalender SLA | Zona waktu, hari kerja, libur berikutnya |
+| Riwayat build | 20 baris terakhir dari `deployments` |
+
+- Tidak perlu login, jadi **tidak boleh** memuat password, token, isi `.env`, alamat database, atau data project.
+- Bagian yang gagal diperiksa menampilkan "Gagal diperiksa" beserta alasannya, tanpa menjatuhkan bagian lain.
+- "Salin info" menyalin semuanya sebagai teks untuk laporan bug.
+- Di development, API menambah satu baris `deployments` lewat skrip build, bukan setiap kali hot reload.
+
+Di stage dan production, versi yang berjalan dilihat lewat `ops/status.sh`, dan oleh Admin di Admin > Umum.
+
+## 4. Blue-green
+Dua salinan aplikasi, **blue** dan **green**. Hanya satu yang menerima pengguna. Versi baru dipasang di salinan yang menganggur, diperiksa, lalu lalu lintas dipindahkan sekaligus.
+
+```
+              +--> blue  (web, api, worker)  versi lama, tetap menyala
+pengguna --> proxy
+              +--> green (web, api, worker)  versi baru, diperiksa dulu
+                       |
+          database dan penyimpanan file: SATU, dipakai bersama
+```
+
+### Susunan
+- `compose.yaml`: `db`, `migrate`, `maintenance`, `proxy`. Tidak disentuh saat deploy aplikasi.
+- `compose.app.yaml`: `web`, `api`, `worker` untuk satu slot, dijalankan sebagai project `pelacak-<env>-blue` dan `pelacak-<env>-green`, menempel ke network milik `compose.yaml`.
+- Slot aktif ditentukan satu file konfigurasi proxy. Penggantiannya atomik (tulis file baru, periksa konfigurasinya, `mv`, lalu reload tanpa memutus koneksi).
+
+### `ops/deploy.sh <commit>`
+Berhenti di langkah pertama yang gagal. Sampai langkah 7, pengguna tidak terpengaruh.
+1. Ambil kunci supaya tidak ada dua deploy bersamaan. Tolak kalau `APP_ENV` bukan `stage` atau `production`.
+2. Untuk production: pastikan commit ini pernah berhasil di stage. Kalau tidak, minta `--force` beserta alasan.
+3. Pastikan backup terakhir yang berhasil berumur di bawah 26 jam dan pengarsipan WAL sehat. Kalau tidak, jalankan `db/backup/backup.sh` dulu. Lalu catat waktu saat ini sampai detik: itulah titik pemulihan kalau migrasinya merusak data.
+4. Jalankan migrasi.
+5. Nyalakan slot yang menganggur dengan image baru, **tanpa worker**.
+6. Tunggu `GET /api/health/ready`, lalu uji singkat langsung ke slot itu: halaman web, login akun uji, `GET /api/auth/me`, dan `GET /api/board` setelah board ada.
+7. Pindahkan proxy, lalu periksa sekali lagi lewat alamat publik bahwa `X-App-Version` sudah versi baru.
+8. Matikan worker lama, nyalakan worker baru.
+9. Catat ke `deployments`. Kegagalan juga dicatat.
+
+Slot lama **tetap menyala** sampai deploy berikutnya, supaya bisa kembali dalam hitungan detik.
+
+### `ops/rollback.sh`
+Pindahkan proxy ke slot sebelumnya, tukar worker, catat. **Database tidak ikut mundur.** Karena itu ada aturan migrasi di bawah. Kalau datanya yang rusak, pakai pemulihan di bagian 5.
+
+### `ops/status.sh`
+Slot aktif, versi dan kesehatan kedua slot, migrasi terakhir, lima deploy terakhir.
+
+### Aturan migrasi
+Versi lama masih berjalan saat migrasi sudah masuk. Setiap migrasi harus **aman untuk versi sebelumnya**:
+- Boleh langsung: tabel baru, kolom baru yang boleh kosong atau punya nilai bawaan, view baru, indeks baru.
+- Menghapus atau mengganti nama kolom, tabel, atau view, dan memperketat aturan: bagi menjadi dua rilis. Rilis pertama menambah yang baru dan berhenti memakai yang lama. Rilis berikutnya baru menghapus.
+- Uji otomatis: jalankan uji API **versi rilis sebelumnya** terhadap database yang sudah dimigrasi.
+
+Migrasi 0001 sampai 0009 dibuat sebelum rilis pertama, jadi belum terikat aturan ini.
+
+### Pemeriksaan kesehatan
+- `GET /api/health/live`: proses hidup.
+- `GET /api/health/ready`: database terjangkau, semua migrasi yang dibawa image sudah dijalankan, penyimpanan file bisa ditulis. Jawabannya hanya siap atau tidak, tanpa rincian.
+
+### Berhenti dengan rapi
+Saat menerima `SIGTERM`: berhenti menerima request baru, selesaikan yang berjalan termasuk unggahan (maksimum 30 detik), tutup koneksi database.
+
+Worker memegang advisory lock PostgreSQL, jadi tidak mungkin dua worker mengerjakan tugas yang sama. Kunci yang sama dipakai `/dev` untuk mengetahui worker aktif.
+
+### Batasnya
+- Kedua slot berada di satu server. Ini mencegah gangguan saat deploy, **bukan** saat servernya rusak.
+- Pembaruan PostgreSQL atau proxy tetap butuh jeda singkat.
+- Memori untuk aplikasi perlu sekitar dua kali lipat.
+
+## 5. Backup dan pemulihan
+Tiga lapis perlindungan:
+
+| Kejadian | Yang melindungi | Data yang hilang |
+|---|---|---|
+| Aplikasi gagal di tengah penyimpanan | Transaksi: semuanya batal | Tidak ada |
+| Server mati mendadak | WAL: saat menyala lagi, PostgreSQL menyelesaikan sendiri | Tidak ada yang sudah berstatus "tersimpan" |
+| Salah ubah data, migrasi merusak, disk rusak | Backup penuh + arsip WAL | Bisa kembali ke detik mana pun. Kalau disk database hancur, paling banyak sekitar 1 menit terakhir |
+
+**WAL** adalah jurnal semua perubahan. PostgreSQL menulisnya ke jurnal sebelum ke tabel. Backup penuh ditambah jurnalnya bisa diputar ulang sampai detik yang diminta.
+
+### Yang berjalan otomatis
+- Setiap potongan WAL disalin ke folder backup, paling lambat tiap 60 detik selama ada perubahan.
+- Setiap pukul 03.00 WIB: backup penuh, periksa sidik jarinya, lalu **pulihkan ke server sementara dan baca seluruh isinya**. Hanya yang lolos yang ditandai siap (`.siap`). Hasilnya dicatat di `system_logs`.
+- Kalau gagal, dicoba lagi 15 menit kemudian. Kalau server mati pada pukul 03.00, backup jalan saat menyala.
+- Disimpan 14 hari (`BACKUP_KEEP_DAYS`).
+
+### Memulihkan
+```sh
+# 1. Rentang yang tersedia
+docker compose run --rm restore rentang
+
+# 2. Lihat isinya pada detik itu. Database asli tidak disentuh dan aplikasi tetap jalan
+docker compose run --rm restore periksa "2026-12-30 14:05:33"
+
+# Kalau hanya sebagian data yang salah, buka lalu salin yang diperlukan. Biasanya ini cukup
+docker compose run --rm restore buka "2026-12-30 14:05:33"
+
+# 3. Mengganti seluruh database. Matikan kedua slot aplikasi dulu
+docker compose stop maintenance db
+docker compose run --rm --no-deps restore terapkan "2026-12-30 14:05:33"
+docker compose up -d
+```
+- Semua yang tersimpan **sesudah** detik itu hilang dari database aktif, termasuk lognya. Karena itu data lama tidak dihapus, tetapi disimpan di sebelahnya sebagai `docker.sebelum-<waktu>`. Hapus manual setelah yakin.
+- Setiap pemulihan dicatat di `riwayat-restore.log` di folder backup.
+- Setelah pemulihan, jalankan backup baru: `docker compose exec maintenance sh /db/backup/backup.sh`.
+- Untuk kembali ke cabang waktu sebelum pemulihan terdahulu, tambahkan `-e TIMELINE=1` (nomor cabangnya) setelah `run --rm`.
+- Untuk salah hapus satu data, biasanya tidak perlu semua ini: soft delete tinggal dipulihkan, dan nilai lama ada di `system_logs.old_data`.
+
+### Batasnya
+- Bawaannya, folder backup ada di server yang sama. **Kalau servernya hilang, backupnya ikut hilang.** Isi `BACKUP_PATH` dengan disk lain, dan salin folder itu ke server lain secara berkala.
+- Folder backup berisi seluruh data. Batasi aksesnya dan enkripsi salinan yang keluar dari server.
+- Kalau pengarsipan WAL gagal terus, WAL menumpuk di disk database. Peringatan di Admin harus ditindaklanjuti.
+- Upgrade ke versi utama PostgreSQL berikutnya butuh backup baru. Backup lama hanya bisa dipulihkan dengan versi 18.

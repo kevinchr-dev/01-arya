@@ -1,0 +1,99 @@
+# Infrastruktur satu lingkungan. Container aplikasi (blue/green) ada di compose terpisah, lihat docs/OPERASI.md.
+# APP_ENV ikut menjadi nama project, jadi data development, stage, dan production tidak pernah berbagi volume.
+name: pelacak-${APP_ENV:?isi APP_ENV di .env}
+
+x-owner: &owner
+  PGHOST: db
+  PGUSER: ${DB_OWNER:-pengadaan_owner}
+  PGPASSWORD: ${DB_OWNER_PASSWORD:?isi DB_OWNER_PASSWORD di .env}
+  PGDATABASE: ${DB_NAME:-pengadaan}
+
+x-backup-env: &backup-env
+  <<: *owner
+  APP_ENV: ${APP_ENV}
+  TZ: ${BACKUP_TZ:-Asia/Jakarta}
+  BACKUP_AT: "${BACKUP_AT:-03:00}"
+  BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+
+services:
+  # Menyiapkan folder supaya bisa ditulis oleh user postgres.
+  init:
+    image: postgres:18
+    user: root
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /backup/base /backup/wal /var/lib/postgresql/18 && chown postgres:postgres /backup /backup/base /backup/wal /var/lib/postgresql/18 && chmod 700 /backup"]
+    volumes: &data
+      - db_data:/var/lib/postgresql          # lokasi baru sejak image versi 18
+      - ${BACKUP_PATH:-./backup}/${APP_ENV}:/backup
+      - ./db:/db:ro
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    stop_grace_period: 2m
+    depends_on:
+      init: { condition: service_completed_successfully }
+    environment:
+      POSTGRES_USER: ${DB_OWNER:-pengadaan_owner}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?isi DB_OWNER_PASSWORD di .env}
+      POSTGRES_DB: ${DB_NAME:-pengadaan}
+    # fsync, full_page_writes, dan synchronous_commit sengaja dibiarkan menyala (bawaan). Jangan dimatikan demi kecepatan.
+    command:
+      - postgres
+      - -c
+      - hba_file=/db/pg_hba.conf
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=/db/backup/archive.sh %p %f
+      - -c
+      - archive_timeout=60
+      - -c
+      - idle_in_transaction_session_timeout=60s
+    volumes: *data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"    # hanya dari server ini
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: postgres:18
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      <<: *owner
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?isi APP_DB_PASSWORD di .env}
+    volumes:
+      - ./db:/db:ro
+    entrypoint: ["/bin/sh", "/db/migrate.sh"]
+
+  # Tiap hari pukul BACKUP_AT: backup penuh, lalu langsung diuji dengan memulihkannya.
+  maintenance:
+    image: postgres:18
+    restart: unless-stopped
+    init: true
+    user: postgres
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment: *backup-env
+    volumes:
+      - ${BACKUP_PATH:-./backup}/${APP_ENV}:/backup
+      - ./db:/db:ro
+    entrypoint: ["/bin/sh", "/db/backup/maintenance.sh"]
+
+  # docker compose run --rm restore periksa "2026-12-30 14:05:33"
+  restore:
+    image: postgres:18
+    profiles: [restore]
+    init: true
+    user: postgres
+    environment:
+      <<: *backup-env
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes: *data
+    entrypoint: ["/bin/sh", "/db/backup/restore.sh"]
+
+volumes:
+  db_data:

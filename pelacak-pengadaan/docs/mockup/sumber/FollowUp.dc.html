@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Form follow up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:#1D1D1F}a:hover{color:#0066CC}
+button,input,select,textarea{font-family:inherit;color:inherit}
+::placeholder{color:#6E6E73;opacity:1}
+:focus-visible{outline:3px solid #66A3E0;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0 !important}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:#8E8E93;position:relative;vertical-align:middle;cursor:pointer}
+.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw:checked{background:#248A3D}.sw:checked::before{left:22px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F5F7; color: #1D1D1F; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<main style="max-width: 680px; box-sizing: border-box; margin: 0 auto; padding: 20px 20px 44px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px">
+<div><sc-if value="{{embedded}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #0066CC; font-size: 17px; cursor: pointer">Batal</button></sc-if><sc-if value="{{alone}}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #0066CC; font-size: 17px; text-decoration: none">Batal</a></sc-if></div>
+<div style="font-size: 17px; font-weight: 600">Follow up</div>
+<button type="button" onClick="{{close}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: #0066CC; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; justify-self: end">Simpan</button>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="min-width: 0"><div style="color: #6E6E73">Follow up untuk project</div><h1 style="margin: 2px 0 4px; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">{{title}}</h1><div style="font-size: 17px">Paket {{ref}}</div></div>
+<span style="flex: none; padding: 3px 10px; border-radius: 8px; font-weight: 600; background: {{prBg}}; color: {{prFg}}">{{code}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-top: 14px; border-top: 1px solid #E5E5EA"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: {{dot}}"></span>{{where}}</span><span style="font-weight: 500; color: {{slaFg}}">{{sla}}</span></div>
+<sc-if value="{{last}}" hint-placeholder-val="{{ true }}"><div style="color: #6E6E73">Terakhir: {{last}}</div></sc-if>
+</section>
+
+<sc-if value="{{manyRf}}" hint-placeholder-val="{{ true }}"><section style="display: flex; flex-direction: column; gap: 10px"><div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px">RF yang dibahas<select value="{{rf}}" onChange="{{setRf}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><option value="">Pilih RF</option><sc-for list="{{rfs}}" as="r" hint-placeholder-count="2"><option value="{{r}}">{{r}}</option></sc-for><option value="all">Semua RF</option></select></label>
+</div><div style="padding: 0 4px; font-size: 14px; color: #6E6E73">Muncul karena paket ini punya lebih dari satu RF.</div></section></sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Kapan dan ke siapa</h2>
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px">Tanggal<input type="date" value="{{date}}" onChange="{{setDate}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Jam<input type="time" value="{{time}}" onChange="{{setTime}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Kontak<select style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><sc-for list="{{contacts}}" as="k" hint-placeholder-count="2"><option>{{k}}</option></sc-for></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Kanal<select value="{{ch}}" onChange="{{setCh}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><option>WhatsApp</option><option>Email</option><option>Telepon</option><option>Rapat</option><option>Datang langsung</option></select></label>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Isi follow up</h2>
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: block; padding: 14px 20px"><span style="font-size: 14px; color: #6E6E73">Yang ditanyakan</span><textarea rows="2" placeholder="{{askHint}}" style="display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 0; border: 0; background: transparent; font-size: 17px; line-height: 1.4; resize: vertical"></textarea></label>
+</div>
+<div role="group" aria-label="Respons" style="display: flex; padding: 2px; border-radius: 12px; background: #E4E4E9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+<sc-for list="{{responses}}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500; padding: 0 6px; background: {{r.bg}}; box-shadow: {{r.sh}}">{{r.label}}</button></sc-for>
+</div>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: block; padding: 14px 20px"><span style="font-size: 14px; color: #6E6E73">Jawaban mereka</span><textarea rows="2" placeholder="Tulis seperti yang disampaikan" style="display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 0; border: 0; background: transparent; font-size: 17px; line-height: 1.4; resize: vertical"></textarea></label>
+<sc-if value="{{promised}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Dijanjikan tanggal<input type="date" value="{{promise}}" onChange="{{setPromise}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"></label></sc-if>
+</div>
+</sc-if>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Bukti</h2>
+<sc-if value="{{hasProof}}" hint-placeholder-val="{{ true }}">
+<button type="button" style="min-height: 112px; border: 0; border-radius: 18px; background: #FFFFFF; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><span style="font-size: 17px; font-weight: 500; color: #0066CC">Tambah foto atau file</span><span style="color: #6E6E73">Bisa juga paste screenshot</span></button>
+</sc-if>
+<sc-if value="{{verbal}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 4px; font-size: 14px; color: #6E6E73">Kirim ringkasan pembicaraan lewat WhatsApp atau email, lalu lampirkan screenshot-nya.</div></sc-if>
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; cursor: pointer">Tidak ada bukti<input type="checkbox" role="switch" class="sw" checked="{{noProof}}" onChange="{{toggleProof}}"></label>
+<sc-if value="{{noProof}}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Alasan<input type="text" placeholder="Wajib diisi" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px; flex: 1 1 auto; min-width: 0; text-align: right"></label><label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Saksi<input type="text" placeholder="Jika ada" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px; flex: 1 1 auto; min-width: 0; text-align: right"></label></sc-if>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; padding: 0 4px; font-size: 17px; font-weight: 600">Tindak lanjut</h2>
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: block; padding: 14px 20px"><span style="font-size: 14px; color: #6E6E73">Langkah berikutnya</span><textarea rows="1" placeholder="Contoh: telepon lagi kalau belum ada jawaban" style="display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 0; border: 0; background: transparent; font-size: 17px; line-height: 1.4; resize: vertical"></textarea></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Oleh<select style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><option>Dimas</option><option>Sari</option><option>Bayu</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Follow up lagi<input type="date" value="{{next}}" onChange="{{setNext}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"></label>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; cursor: pointer">Bola berpindah<input type="checkbox" role="switch" class="sw" checked="{{moving}}" onChange="{{toggleMove}}"></label>
+<sc-if value="{{moving}}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Pindah ke<select value="{{to}}" onChange="{{setTo}}" style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><sc-for list="{{targets}}" as="t" hint-placeholder-count="2"><option>{{t}}</option></sc-for></select></label><label style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; box-sizing: border-box; padding: 4px 20px; font-size: 17px; border-top: 1px solid #E5E5EA">Tahap baru<select style="box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: #F0F0F3; font-size: 15px"><option>PO/SPK terbit</option><option>Pengerjaan vendor</option><option>Pengajuan RF</option></select></label></sc-if>
+</div>
+<div style="padding: 0 4px; font-size: 14px; color: #6E6E73">{{moveNote}}</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":1680}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ch: 'WhatsApp', res: 'Dijanjikan', moving: false, to: 'Vendor', noProof: false, date: '2026-12-28', time: '10:30', promise: '2026-12-30', next: '2026-12-30' };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (key) => (e) => this.setState({ [key]: e.target.value });
+    const AP = { title: 'Access point Gedung A', ref: 'Barang, 2 RF', party: 'Finance', stage: 'Proses finance', day: 14, target: 10, sla: 'Terlewat 4 hari', slaFg: '#C4281C', code: 'P2', prBg: '#D6D6DC', prFg: '#1D1D1F' };
+    const c = this.props.item || AP, wait = !c.day;
+    const people = { Finance: 'Bu Rina, Finance', Vendor: 'Pak Hadi, Vendor', Internal: 'Sari, Internal' };
+    const main = people[c.party] || people.Vendor;
+    const targets = ['Vendor', 'Internal', 'Finance'].filter((x) => x !== c.party);
+    const to = targets.includes(s.to) ? s.to : targets[0];
+    const last = { 'Barang, 2 RF': '23 Des lewat telepon, PO dijanjikan 30 Des', 'Barang, PO-2026-0088': '22 Des, 18 dari 24 unit sudah dikirim' }[c.ref] || '';
+    const rfs = c.ref === 'Barang, 2 RF' ? ['RF-2026-0142', 'RF-2026-0144'] : [];
+    const close = () => this.props.onClose && this.props.onClose();
+    return {
+      title: c.title, ref: c.ref, code: c.code, prBg: c.prBg, prFg: c.prFg, last, close, embedded: !!this.props.onClose, alone: !this.props.onClose, rfs, manyRf: rfs.length > 1, rf: s.rf || '', setRf: set('rf'),
+      dot: { Finance: '#F59A23', Vendor: '#4DB8A6', Internal: '#5452C4' }[c.party] || '#AEAEB2',
+      where: wait ? c.why : 'Bola di ' + c.party + ', ' + c.stage, sla: wait ? 'SLA berhenti' : c.day + ' dari ' + c.target + ' hari, ' + c.sla.toLowerCase(), slaFg: wait ? '#6E6E73' : c.slaFg,
+      contacts: [main, ...Object.values(people).filter((x) => x !== main), 'Kontak baru'], targets,
+      askHint: c.party === 'Finance' ? 'Contoh: kapan PO terbit?' : c.party === 'Vendor' ? 'Contoh: kapan penawaran atau barang dikirim?' : 'Contoh: apa yang masih kurang?',
+      responses: ['Dijawab', 'Dijanjikan', 'Belum direspons'].map((label) => { const on = s.res === label; return { label, on, bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 4px rgba(0,0,0,0.16)' : 'none', pick: () => this.setState({ res: label }) }; }),
+      answered: s.res !== 'Belum direspons', promised: s.res === 'Dijanjikan',
+      ch: s.ch, setCh: set('ch'), verbal: !s.noProof && ['Telepon', 'Rapat', 'Datang langsung'].includes(s.ch),
+      moving: s.moving, toggleMove: () => this.setState({ moving: !s.moving }), to, setTo: set('to'),
+      moveNote: s.moving ? (wait ? '' : 'Hitungan ' + c.party + ' berhenti di ' + c.day + ' hari. ') + 'Hitungan ' + to + ' dimulai pada waktu follow up ini.' : 'Nyalakan kalau pekerjaan sekarang dipegang pihak lain.',
+      noProof: s.noProof, hasProof: !s.noProof, toggleProof: () => this.setState({ noProof: !s.noProof }),
+      date: s.date, time: s.time, promise: s.promise, next: s.next,
+      setDate: set('date'), setTime: set('time'), setPromise: set('promise'), setNext: set('next')
+    };
+  }
+}
+</script>
+</body>
+</html>
