@@ -16,7 +16,8 @@ x-node: &node
     DB_PORT: 5432
     DB_NAME: ${DB_NAME:-pengadaan}
     APP_DB_PASSWORD: ${APP_DB_PASSWORD:?isi APP_DB_PASSWORD di .env}
-    APP_ORIGIN: http://localhost:${WEB_PORT:-5173}
+    # Browser menganggap localhost dan 127.0.0.1 dua asal berbeda; keduanya membuka web development.
+    APP_ORIGIN: http://localhost:${WEB_PORT:-5173},http://127.0.0.1:${WEB_PORT:-5173}
     STORAGE_PATH: /data/files
     MIGRATIONS_DIR: /app/db/migrations
     BUILD_INFO_PATH: /app/.build-info.json

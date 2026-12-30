@@ -37,7 +37,7 @@ export class AccessGuard implements CanActivate {
     }
 
     // Request yang mengubah data harus datang dari halaman aplikasi sendiri.
-    if (!SAFE_METHODS.has(req.method) && req.get('origin') !== this.cfg.appOrigin) {
+    if (!SAFE_METHODS.has(req.method) && !this.cfg.appOrigins.includes(req.get('origin') ?? '')) {
       throw new AccessDeniedError(
         HttpStatus.FORBIDDEN,
         'Permintaan ditolak karena asalnya tidak dikenal.',

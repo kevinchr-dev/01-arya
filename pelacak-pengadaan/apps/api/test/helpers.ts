@@ -30,7 +30,7 @@ export function testConfig(
       password: d.appPassword,
       poolMax: poolMax ?? 5,
     },
-    appOrigin: ORIGIN,
+    appOrigins: [ORIGIN],
     // Uji mengirim X-Forwarded-For dari "proxy" di loopback, supaya setiap uji punya IP sendiri.
     trustProxy: 'loopback',
     storagePath: process.env.TMPDIR ?? '/tmp',

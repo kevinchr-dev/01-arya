@@ -50,6 +50,18 @@ describe('isian lain', () => {
   it('password database wajib', () => {
     expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_DB_PASSWORD: '' })).toThrow(/APP_DB_PASSWORD/);
   });
+  it('APP_ORIGIN boleh beberapa alamat dipisah koma, dan setiap alamat harus lengkap', () => {
+    const cfg = loadConfig({
+      ...base,
+      APP_ENV: 'stage',
+      APP_ORIGIN: 'http://localhost:5173, http://127.0.0.1:5173/',
+    });
+    expect(cfg.appOrigins).toEqual(['http://localhost:5173', 'http://127.0.0.1:5173']);
+    expect(() =>
+      loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: 'http://localhost:5173,localhost' }),
+    ).toThrow(/APP_ORIGIN/);
+    expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: '' })).toThrow(/APP_ORIGIN/);
+  });
   it('info build wajib terbaca', () => {
     expect(() =>
       loadConfig({ ...base, APP_ENV: 'stage', BUILD_INFO_PATH: join(dir, 'tidak-ada.json') }),

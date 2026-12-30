@@ -65,6 +65,7 @@ _Claude Code menambahkan di sini: tanggal, pilihan, dan alasannya._
 - **Ganti password mencabut semua sesi**, lalu menerbitkan sesi baru untuk perangkat yang dipakai, dalam satu transaksi.
 - **Pesan login gagal selalu sama**, apa pun sebabnya: "Username atau password salah." Waktu prosesnya disamakan dengan memverifikasi hash tiruan kalau username tidak ada. Kalau terkena batas, jawabannya 429.
 - **401 dan 403 dicatat** dengan `log_class='write'`, `action='denied'`, `outcome='denied'`, ditambah `detail.reason` (`no_session`, `no_permission`, `no_declaration`, `bad_origin`, `password_change_required`).
+- **`APP_ORIGIN` boleh berisi beberapa alamat dipisah koma.** Development mengisi `http://localhost:5173` dan `http://127.0.0.1:5173`, karena browser menganggap keduanya asal yang berbeda dan pemeriksaan Origin akan menolak salah satunya. Stage dan production cukup satu alamat publik.
 - **`GET /api/config` tanpa login** hanya berisi `appName`, `appEnv`, `version`, dan `timezone`, karena halaman login dan `/dev` perlu tahu modenya. Data master ikut setelah login (tahap 3).
 - **Admin = pengguna aktif yang punya izin `user.manage`**, bukan nama role. `cli buat-admin` memberi role yang memiliki *semua* izin, dicari lewat izinnya. CLI menolak dipakai kalau admin sudah ada. Password dibaca dari stdin, tidak lewat argumen.
 - **`deployments` di development** ditulis container sekali jalan `record-build` (`db/record-deployment.sh`, akun pemilik), sekali per `npm run dev`. Info build yang sama tidak dicatat dua kali.

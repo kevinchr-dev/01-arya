@@ -15,7 +15,8 @@ export interface Config {
   appEnv: AppEnv;
   isDevelopment: boolean;
   db: { host: string; port: number; database: string; user: 'app_api'; password: string; poolMax: number };
-  appOrigin: string;
+  /** Asal halaman aplikasi yang boleh mengirim request pengubah data (cek Origin). */
+  appOrigins: string[];
   trustProxy: string | false;
   storagePath: string;
   migrationsDir: string;
@@ -31,7 +32,20 @@ const schema = z.object({
   DB_NAME: z.string().min(1).default('pengadaan'),
   APP_DB_PASSWORD: z.string().min(1, 'APP_DB_PASSWORD wajib diisi'),
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
-  APP_ORIGIN: z.url('APP_ORIGIN wajib berupa alamat lengkap, mis. https://pengadaan.kampus.ac.id'),
+  // Satu alamat, atau beberapa dipisah koma (development: localhost dan 127.0.0.1).
+  APP_ORIGIN: z
+    .string()
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(z.url('APP_ORIGIN wajib berupa alamat lengkap, mis. https://pengadaan.kampus.ac.id'))
+        .min(1, 'APP_ORIGIN wajib diisi'),
+    ),
   TRUST_PROXY: z.string().default(''),
   STORAGE_PATH: z.string().min(1).default('/data/files'),
   MIGRATIONS_DIR: z.string().min(1).default('/app/db/migrations'),
@@ -78,7 +92,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       password: e.APP_DB_PASSWORD,
       poolMax: e.DB_POOL_MAX,
     },
-    appOrigin: new URL(e.APP_ORIGIN).origin,
+    appOrigins: e.APP_ORIGIN.map((u) => new URL(u).origin),
     trustProxy: e.TRUST_PROXY === '' ? false : e.TRUST_PROXY,
     storagePath: e.STORAGE_PATH,
     migrationsDir: e.MIGRATIONS_DIR,
