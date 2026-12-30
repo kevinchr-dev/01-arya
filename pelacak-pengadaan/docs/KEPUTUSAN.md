@@ -55,3 +55,25 @@ Kerjakan sesuai kolom ini. Buat supaya mudah diubah.
 
 ## Dipilih saat pengerjaan
 _Claude Code menambahkan di sini: tanggal, pilihan, dan alasannya._
+
+### 2026-12-30, tahap 1
+- **Akar git tetap di `01-arya`** (dipilih pemilik). Workflow CI ada di `01-arya/.github/workflows/ci.yml`, dan semua path diberi awalan `pelacak-pengadaan/`.
+- **Node 26 LTS**, dikunci lewat `.nvmrc` dan `engines`. Image memakai `node:26-slim`.
+- **TypeScript 6.0.3**, bukan 7.x, karena typescript-eslint 8.79 baru mendukung TypeScript di bawah 6.1.
+- **Kolom `users.must_change_password` dan batas login di `settings`** (migrasi 0011): `auth.session_hours` 12, `auth.login_max_failures` 5 per akun, `auth.login_max_failures_ip` 20 per IP, `auth.login_window_minutes` 15, `auth.password_min_length` 10. Hitungan gagal dibaca dari `system_logs` (login gagal), jadi tidak perlu tabel baru dan tetap benar untuk dua slot.
+- **Sesi berlaku tetap**, tidak diperpanjang otomatis, supaya GET tidak memicu UPDATE dan baris audit. Token terdiri dari 32 byte acak. Yang disimpan di database hanya hash SHA-256-nya. Cookie `pelacak_sesi` memakai HttpOnly dan SameSite=Lax, ditambah Secure di luar development.
+- **Ganti password mencabut semua sesi**, lalu menerbitkan sesi baru untuk perangkat yang dipakai, dalam satu transaksi.
+- **Pesan login gagal selalu sama**, apa pun sebabnya: "Username atau password salah." Waktu prosesnya disamakan dengan memverifikasi hash tiruan kalau username tidak ada. Kalau terkena batas, jawabannya 429.
+- **401 dan 403 dicatat** dengan `log_class='write'`, `action='denied'`, `outcome='denied'`, ditambah `detail.reason` (`no_session`, `no_permission`, `no_declaration`, `bad_origin`, `password_change_required`).
+- **`GET /api/config` tanpa login** hanya berisi `appName`, `appEnv`, `version`, dan `timezone`, karena halaman login dan `/dev` perlu tahu modenya. Data master ikut setelah login (tahap 3).
+- **Admin = pengguna aktif yang punya izin `user.manage`**, bukan nama role. `cli buat-admin` memberi role yang memiliki *semua* izin, dicari lewat izinnya. CLI menolak dipakai kalau admin sudah ada. Password dibaca dari stdin, tidak lewat argumen.
+- **`deployments` di development** ditulis container sekali jalan `record-build` (`db/record-deployment.sh`, akun pemilik), sekali per `npm run dev`. Info build yang sama tidak dicatat dua kali.
+- **Server web** berupa skrip kecil `node:http` (`apps/web/server/serve.mjs`) dengan daftar rute dari `packages/shared/src/routes.json`. Alamat lain, termasuk `/dev` di luar development, mendapat 404 dari server dengan isi dan header yang sama.
+- **`int8` dari pg dibaca sebagai `number`** (detik kerja jauh di bawah 2^53). `numeric` dan `date` tetap string, supaya tidak bergeser zona.
+- **Pemeriksaan bentrok edit memakai `updated_at::text`**, karena `Date` di JavaScript membuang mikrodetik.
+- **Argon2id lewat `@node-rs/argon2`**: sudah punya binary jadi, jadi tidak perlu dikompilasi di image.
+- **Font Inter disajikan sendiri** lewat `@fontsource-variable/inter`, tanpa CDN.
+- **Worker tahap 1 hanya memegang advisory lock** (`WORKER_LOCK_KEY`), supaya `/dev` bisa menampilkan statusnya. Tugas hariannya dibuat di tahap 7.
+- **Pemindai aturan `scripts/scan-kode.mjs`** menolak `DELETE FROM`, `.deleteFrom(`, `randomUUID()` di luar pembuat request id, dan nama data master yang ditulis sebagai string. Daftar nama dibaca dari database. Pengecualian per baris harus menulis alasannya: `// scan-ok: <alasan>`. Saat ini ada tiga, yaitu label menu dan judul halaman "Admin" (yang sama dengan nama role) dan satu request id.
+- **Uji infrastruktur (`ops/uji/`) berjalan di project compose terpisah** dengan port, password, dan folder backup sendiri. Volume dan folder ujinya dibiarkan (tidak ada `down -v`), dan namanya dicetak di akhir.
+- **Dependensi di container development** dipasang ke volume `node_modules` terpisah oleh service `install`, karena `node_modules` di host berisi binary untuk sistem operasi host. `npm ci` hanya dijalankan kalau hash `package-lock.json` berubah, karena `npm ci` menghapus `node_modules` dan `tsx watch` yang sedang berjalan akan jatuh. Setelah itu `scripts/cek-native.mjs` memastikan binary native benar-benar bisa dimuat, karena npm diam-diam melewatkan dependensi opsional yang gagal diunduh. Kalau belum lengkap, `install` mencoba sekali lagi, lalu gagal dengan pesan jelas.

@@ -1,0 +1,57 @@
+/* Semua token desain di satu tempat (docs/DESAIN.md). Warna pihak TIDAK di sini: dari parties.color. */
+:root {
+  --bg-page: #f5f5f7;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ebebef;
+  --bg-sidebar-active: #dcdce1;
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-on-sidebar-secondary: #5f5f64;
+  --line: #e5e5ea;
+  --line-table-head: #d2d2d7;
+  --action: #0066cc;
+  --action-soft: #f0f5fb;
+  --button-neutral: #e4e4e9;
+  --field: #f0f0f3;
+  --late-text: #c4281c;
+  --late-bar: #d93025;
+  --near-text: #945000;
+  --near-bar: #f59a23;
+  --switch-on: #248a3d;
+  --switch-off: #8e8e93;
+  --focus: #66a3e0;
+  --p1-bg: #1d1d1f;
+  --p1-text: #ffffff;
+  --p2-bg: #d6d6dc;
+  --p-other-bg: #f0f0f3;
+  --env-badge-bg: #ffe99a;
+  --env-badge-text: #1d1d1f;
+
+  --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --size-title: 40px;
+  --size-section: 22px;
+  --size-row: 17px;
+  --size-body: 15px;
+  --size-caption: 14px;
+  --size-caption-sm: 13px;
+
+  --radius-card: 18px;
+  --radius-panel: 22px;
+  --radius-field: 10px;
+  --radius-pill: 22px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+
+  --content-max: 1280px;
+  --form-max: 680px;
+  --sidebar-width: 240px;
+  --tap: 44px;
+}

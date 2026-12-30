@@ -6,8 +6,8 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 
 | Tahap | Status |
 |---|---|
-| 0. Skema database | Selesai diuji di PostgreSQL 18. **Belum pernah dijalankan lewat Docker** |
-| 1. Fondasi | Belum |
+| 0. Skema database | Selesai. Diuji di PostgreSQL 18 lewat Docker (`db/migrate.sh` asli dan `uji_skema.sql`) |
+| 1. Fondasi | Selesai 2026-12-30, menunggu persetujuan pemilik. CI GitHub belum pernah berjalan (repo belum punya remote) |
 | 2. Blue-green | Belum |
 | 3. Project dan board | Belum |
 | 4. Follow up dan detail | Belum |
@@ -23,15 +23,15 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 - `APP_ENV`, penyematan versi saat build, `/dev`, pemeriksaan kesehatan, `compose.dev.yaml`. CI menjalankan semua uji.
 
 **Selesai jika**
-- [ ] Dari folder bersih, mengikuti README sampai bisa login
-- [ ] Lewat Docker: backup berhasil, `periksa` dan `buka` menampilkan keadaan sebelum data sengaja dirusak, `terapkan` mengembalikannya, dan backup berikutnya tetap berhasil
-- [ ] Database dimatikan paksa (`docker kill`) di tengah transaksi: yang sudah tersimpan tetap ada, yang belum selesai tidak ada
-- [ ] Backup pukul 03.00 memakai zona WIB, dan kegagalannya tercatat
-- [ ] `APP_ENV` kosong atau salah membuat aplikasi berhenti dengan pesan jelas
-- [ ] `/dev` sama dengan gambar `19` di development, dan 404 di stage serta production
-- [ ] `GET` berhasil, login gagal, dan akses ditolak masing-masing menghasilkan satu baris di `system_logs`
-- [ ] Uji membuktikan endpoint tanpa deklarasi izin ditolak
-- [ ] Uji membuktikan `app.user_id` tidak bocor antar request yang memakai koneksi yang sama
+- [x] Dari folder bersih, mengikuti README sampai bisa login. `ops/uji/folder-bersih.sh`
+- [x] Lewat Docker: backup berhasil, `periksa` dan `buka` menampilkan keadaan sebelum data sengaja dirusak, `terapkan` mengembalikannya, dan backup berikutnya tetap berhasil. `ops/uji/pemulihan.sh`
+- [x] Database dimatikan paksa (`docker kill`) di tengah transaksi: yang sudah tersimpan tetap ada, yang belum selesai tidak ada. `ops/uji/kill-db.sh`
+- [x] Backup pukul 03.00 memakai zona WIB, dan kegagalannya tercatat. `ops/uji/jadwal-backup.sh`
+- [x] `APP_ENV` kosong atau salah membuat aplikasi berhenti dengan pesan jelas. `apps/api/test/config.test.ts`, `ops/uji/app-env.sh`
+- [x] `/dev` sama dengan gambar `19` di development, dan 404 di stage serta production. `tests/e2e/dev.spec.ts`, `apps/api/test/dev.test.ts`, `apps/web/server/serve.test.mjs`
+- [x] `GET` berhasil, login gagal, dan akses ditolak masing-masing menghasilkan satu baris di `system_logs`. `apps/api/test/logging.test.ts`
+- [x] Uji membuktikan endpoint tanpa deklarasi izin ditolak. `apps/api/test/access.test.ts`
+- [x] Uji membuktikan `app.user_id` tidak bocor antar request yang memakai koneksi yang sama. `apps/api/test/tx.test.ts`
 
 ## 2. Blue-green
 Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah melewati jalur deploy yang sama. Ikuti `docs/OPERASI.md`.

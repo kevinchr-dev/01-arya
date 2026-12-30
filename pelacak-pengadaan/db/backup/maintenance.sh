@@ -5,6 +5,10 @@ set -u
 here=$(dirname "$0")
 . "$here/lib.sh"
 AT="${BACKUP_AT:-03:00}"
+case "${APP_ENV:-}" in
+  development|stage|production) ;;
+  *) die "APP_ENV wajib diisi dengan development, stage, atau production. Nilai sekarang: '${APP_ENV:-}'" ;;
+esac
 [ -e "/usr/share/zoneinfo/${TZ:-}" ] || die "zona waktu TZ='${TZ:-}' tidak dikenal, jam backup akan salah"
 
 run() {

@@ -1,0 +1,11 @@
+{
+  "_": "Rute halaman web. Server web menjawab 404 untuk alamat lain. devOnly hanya ada saat APP_ENV=development.",
+  "routes": [
+    { "path": "/" },
+    { "path": "/login" },
+    { "path": "/ganti-password" },
+    { "path": "/log" },
+    { "path": "/admin" },
+    { "path": "/dev", "devOnly": true }
+  ]
+}

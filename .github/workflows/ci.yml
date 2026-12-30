@@ -1,0 +1,78 @@
+# CI Pelacak Pengadaan. Akar git ada di 01-arya; aplikasinya di pelacak-pengadaan/.
+name: pelacak-pengadaan
+
+on:
+  push:
+    paths: ["pelacak-pengadaan/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["pelacak-pengadaan/**", ".github/workflows/ci.yml"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: pelacak-pengadaan
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pelacak-pengadaan/.nvmrc
+          cache: npm
+          cache-dependency-path: pelacak-pengadaan/package-lock.json
+
+      - name: Pasang dependensi
+        run: npm ci --no-audit --no-fund
+
+      - name: .env untuk CI (password acak per jalan)
+        run: |
+          cp .env.example .env
+          sed -i "s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=$(openssl rand -hex 16)/; s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: Menyalakan development (database, migrasi, backup, api, worker, web)
+        run: |
+          npm run dev
+          for i in $(seq 1 180); do curl -sf http://localhost:5173/api/health/ready && break; sleep 1; done
+          curl -sf http://localhost:5173/api/health/ready
+
+      # lint, typecheck, pemindai aturan (nama data master dari database), Vitest + Testcontainers (termasuk uji_skema.sql)
+      - name: npm run ci
+        run: npm run ci
+
+      - name: Build image produksi
+        id: images
+        run: sh scripts/build-images.sh | tee build.log && echo "tag=$(grep '^IMAGE_TAG=' build.log | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: APP_ENV kosong atau salah ditolak
+        run: sh ops/uji/app-env.sh "${{ steps.images.outputs.tag }}"
+
+      - name: Playwright
+        run: |
+          npx playwright install --with-deps chromium
+          PW="ci-$(openssl rand -hex 12)"
+          echo "$PW" | npm run cli -- buat-admin --username admin --nama "Admin CI"
+          E2E_ADMIN_USER=admin E2E_ADMIN_PASSWORD="$PW" npm run test:e2e
+
+      - name: docker kill di tengah transaksi
+        run: sh ops/uji/kill-db.sh
+
+      - name: Backup, periksa, buka, terapkan
+        run: sh ops/uji/pemulihan.sh
+
+      - name: Log jika gagal
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.dev.yaml logs --tail=200
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright
+          path: pelacak-pengadaan/test-results
+          if-no-files-found: ignore

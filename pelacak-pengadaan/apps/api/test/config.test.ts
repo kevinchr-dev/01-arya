@@ -1,0 +1,58 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ConfigError, loadConfig } from '../src/config.js';
+
+const dir = mkdtempSync(join(tmpdir(), 'pelacak-cfg-'));
+const buildInfo = join(dir, 'build-info.json');
+writeFileSync(
+  buildInfo,
+  JSON.stringify({
+    version: '1.2.3',
+    commit: 'b'.repeat(40),
+    branch: 'x',
+    builtAt: '2026-12-28T02:12:00Z',
+    lastMigration: null,
+  }),
+);
+const base = {
+  DB_HOST: 'db',
+  APP_DB_PASSWORD: 'x',
+  APP_ORIGIN: 'http://localhost:5173',
+  BUILD_INFO_PATH: buildInfo,
+};
+
+describe('APP_ENV', () => {
+  it.each([[undefined], [''], ['prod'], ['Development'], ['test']])(
+    'nilai %j membuat aplikasi berhenti',
+    (value) => {
+      expect(() => loadConfig({ ...base, APP_ENV: value })).toThrow(ConfigError);
+      expect(() => loadConfig({ ...base, APP_ENV: value })).toThrow(
+        /APP_ENV wajib diisi dengan development, stage, atau production/,
+      );
+    },
+  );
+
+  it.each(['development', 'stage', 'production'])('%s diterima', (value) => {
+    const cfg = loadConfig({ ...base, APP_ENV: value });
+    expect(cfg.appEnv).toBe(value);
+    expect(cfg.isDevelopment).toBe(value === 'development');
+    expect(cfg.build.version).toBe('1.2.3');
+  });
+
+  it('NODE_ENV bukan pengganti APP_ENV', () => {
+    expect(() => loadConfig({ ...base, NODE_ENV: 'development' })).toThrow(/APP_ENV/);
+  });
+});
+
+describe('isian lain', () => {
+  it('password database wajib', () => {
+    expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_DB_PASSWORD: '' })).toThrow(/APP_DB_PASSWORD/);
+  });
+  it('info build wajib terbaca', () => {
+    expect(() =>
+      loadConfig({ ...base, APP_ENV: 'stage', BUILD_INFO_PATH: join(dir, 'tidak-ada.json') }),
+    ).toThrow(/Info build/);
+  });
+});

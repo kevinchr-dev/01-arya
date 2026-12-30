@@ -182,5 +182,13 @@ INSERT INTO attachment_redactions (attachment_id, reason) VALUES (:'att', 'Salah
 SELECT pg_temp.ok('pelaku penghapusan isi bukti diisi database', redacted_by = :'uid') FROM attachment_redactions;
 SELECT pg_temp.rejects('mengubah catatan penghapusan', 'UPDATE attachment_redactions SET reason = ''x''', 'permission denied');
 SELECT pg_temp.ok('catatan bukti tetap ada', count(*) = 1) FROM attachments WHERE id = :'att';
+\echo '--- password awal dan batas login'
+SELECT pg_temp.ok('pengguna baru tidak wajib ganti password kecuali ditandai', NOT must_change_password) FROM users WHERE username = 'dimas';
+UPDATE users SET must_change_password = true WHERE username = 'dimas';
+SELECT pg_temp.ok('penanda ganti password bisa diisi aplikasi', must_change_password) FROM users WHERE username = 'dimas';
+SELECT pg_temp.ok('batas login dan sesi ada di settings, berupa angka positif',
+  count(*) = 5 AND bool_and((value #>> '{}')::int > 0)) FROM settings
+  WHERE key IN ('auth.session_hours', 'auth.login_max_failures', 'auth.login_max_failures_ip', 'auth.login_window_minutes', 'auth.password_min_length');
+SELECT pg_temp.ok('aplikasi bisa membaca migrasi terbaru', count(*) = 1) FROM schema_migrations WHERE file LIKE '%0011_%';
 ROLLBACK;
 \echo 'SEMUA UJI LULUS'

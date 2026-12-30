@@ -1,0 +1,40 @@
+{
+  "name": "pelacak-pengadaan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "node scripts/build-info.mjs && docker compose -f compose.yaml -f compose.dev.yaml up -d --build && node scripts/dev-url.mjs",
+    "dev:logs": "docker compose -f compose.yaml -f compose.dev.yaml logs -f api worker web",
+    "dev:stop": "docker compose -f compose.yaml -f compose.dev.yaml stop",
+    "cli": "docker compose -f compose.yaml -f compose.dev.yaml exec -w /app/apps/api api npx tsx --conditions=development src/cli.ts",
+    "build": "npm run build -w @pelacak/shared && npm run build -w @pelacak/api && npm run build -w @pelacak/web",
+    "build:images": "sh scripts/build-images.sh",
+    "db:types": "node scripts/db-types.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces",
+    "scan": "node scripts/scan-kode.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "ci": "npm run lint && npm run typecheck && npm run scan && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -40,7 +40,7 @@ Hanya saat `APP_ENV=development`. Di mode lain, rute web dan API menjawab 404 ya
 - Tidak perlu login, jadi **tidak boleh** memuat password, token, isi `.env`, alamat database, atau data project.
 - Bagian yang gagal diperiksa menampilkan "Gagal diperiksa" beserta alasannya, tanpa menjatuhkan bagian lain.
 - "Salin info" menyalin semuanya sebagai teks untuk laporan bug.
-- Di development, API menambah satu baris `deployments` lewat skrip build, bukan setiap kali hot reload.
+- Di development, setiap `npm run dev` menambah satu baris `deployments`, bukan setiap kali hot reload. Yang menulis adalah container sekali jalan `record-build` (`db/record-deployment.sh`, akun pemilik database), karena `app_api` tidak boleh menulis ke tabel itu.
 
 Di stage dan production, versi yang berjalan dilihat lewat `ops/status.sh`, dan oleh Admin di Admin > Umum.
 
@@ -86,7 +86,7 @@ Versi lama masih berjalan saat migrasi sudah masuk. Setiap migrasi harus **aman 
 - Menghapus atau mengganti nama kolom, tabel, atau view, dan memperketat aturan: bagi menjadi dua rilis. Rilis pertama menambah yang baru dan berhenti memakai yang lama. Rilis berikutnya baru menghapus.
 - Uji otomatis: jalankan uji API **versi rilis sebelumnya** terhadap database yang sudah dimigrasi.
 
-Migrasi 0001 sampai 0009 dibuat sebelum rilis pertama, jadi belum terikat aturan ini.
+Migrasi yang dibuat sebelum rilis pertama (0001 sampai 0011) belum terikat aturan ini. Walaupun begitu, 0011 sudah ditulis aman: hanya menambah kolom dengan nilai bawaan dan baris `settings`.
 
 ### Pemeriksaan kesehatan
 - `GET /api/health/live`: proses hidup.

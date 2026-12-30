@@ -4,6 +4,10 @@
 set -eu
 cd "$(dirname "$0")"
 : "${APP_DB_PASSWORD:?APP_DB_PASSWORD belum diisi}"
+case "${APP_ENV:-}" in
+  development|stage|production) ;;
+  *) echo "GAGAL: APP_ENV wajib diisi dengan development, stage, atau production. Nilai sekarang: '${APP_ENV:-}'." >&2; exit 1 ;;
+esac
 
 run() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 

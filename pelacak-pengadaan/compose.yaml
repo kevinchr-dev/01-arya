@@ -64,6 +64,7 @@ services:
       db: { condition: service_healthy }
     environment:
       <<: *owner
+      APP_ENV: ${APP_ENV}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?isi APP_DB_PASSWORD di .env}
     volumes:
       - ./db:/db:ro

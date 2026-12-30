@@ -2,12 +2,48 @@
 
 Melacak proses pengadaan dari spesifikasi sampai BAST: sedang tertahan di siapa, dan sudah berapa lama.
 
-Saat ini repo berisi skema database, spesifikasi, dan desain. Aplikasinya belum dibuat.
+Status: tahap 1 (fondasi). Login, kerangka tampilan, dan halaman `/dev` sudah ada. Board dan fitur lain menyusul sesuai `docs/RENCANA.md`.
 
 - **Membangun dengan Claude Code:** mulai dari `PROMPT.md`
 - **Aturan project:** `CLAUDE.md`
 - **Spesifikasi, desain, rencana:** `docs/`
 - **Lingkungan, deploy blue-green, backup, dan pemulihan:** `docs/OPERASI.md`
+
+# Menjalankan dari nol (development)
+
+Yang dibutuhkan: Docker (dengan Compose v2), Git, dan Node.js 26 (`nvm install` di folder ini, membaca `.nvmrc`).
+
+```sh
+cp .env.example .env
+# Isi DB_OWNER_PASSWORD dan APP_DB_PASSWORD dengan password acak, misalnya hasil: openssl rand -hex 16
+# APP_ENV sudah development. Ubah DB_PORT atau WEB_PORT kalau port itu sudah dipakai.
+npm run dev
+```
+
+`npm run dev` menyalakan database, migrasi, backup, API, worker, dan web dengan hot reload. Pertama kali memakan waktu beberapa menit karena memasang dependensi di dalam container. Setelah selesai:
+
+- Aplikasi: http://localhost:5173
+- Info development (versi, database, worker, backup): http://localhost:5173/dev
+
+Buat admin pertama. Password diketik tanpa tampil (atau dikirim lewat stdin), tidak lewat argumen:
+
+```sh
+npm run cli -- buat-admin --username dimas --nama "Dimas"
+```
+
+Lalu login dengan username dan password itu. Pengguna berikutnya dibuat dari menu Admin (tahap 5).
+
+Perintah lain: `npm run dev:logs` (log), `npm run dev:stop` (berhenti, data tetap ada).
+
+## Menguji
+
+```sh
+npm ci                     # sekali, di host
+npm run ci                 # lint, typecheck, pemindai aturan, uji unit dan API (butuh Docker)
+E2E_ADMIN_USER=dimas E2E_ADMIN_PASSWORD=... npm run test:e2e   # Playwright, terhadap npm run dev yang sedang jalan
+```
+
+Uji infrastruktur di `ops/uji/` berjalan di project compose terpisah, jadi database development tidak tersentuh. Lihat keterangan di awal setiap file.
 
 # Database
 

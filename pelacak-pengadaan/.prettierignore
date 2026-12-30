@@ -1,0 +1,15 @@
+backup
+dist
+node_modules
+docs
+db
+package-lock.json
+apps/api/src/db/types.ts
+test-results
+playwright-report
+*.md
+*.yaml
+*.yml
+.github
+scripts/*.sh
+ops

@@ -46,4 +46,11 @@ Kalau sebuah aturan tampak menghalangi pekerjaan, berhenti dan tanyakan. Jangan 
 - Jangan menambah fitur di luar PRD.
 
 ## Perintah
-Lengkapi bagian ini setelah tahap 1 selesai: menjalankan, menguji, lint, dan membuat migrasi.
+Node 26 (`.nvmrc`). Jalankan dari folder `pelacak-pengadaan/`.
+- **Menjalankan:** `npm run dev` (database, migrasi, backup, api, worker, web di http://localhost:5173, `/dev` untuk info). `npm run dev:logs`, `npm run dev:stop`. Admin pertama: `npm run cli -- buat-admin --username <u> --nama "<nama>"` (password lewat stdin).
+- **Semua uji cepat:** `npm run ci` = `npm run lint` (ESLint + Prettier) + `npm run typecheck` + `npm run scan` (pemindai aturan, butuh database development yang menyala) + `npm test` (Vitest; uji API memakai Testcontainers PostgreSQL 18, termasuk `db/tests/uji_skema.sql`).
+- **Uji browser:** `E2E_ADMIN_USER=.. E2E_ADMIN_PASSWORD=.. npm run test:e2e` terhadap `npm run dev` yang menyala. Screenshot ada di `test-results/screens/`.
+- **Uji infrastruktur** (project compose terpisah, tidak menyentuh development): `sh ops/uji/folder-bersih.sh`, `pemulihan.sh`, `kill-db.sh`, `jadwal-backup.sh` (menunggu sekitar 2 menit), dan `app-env.sh <tag image>`.
+- **Format:** `npm run format`.
+- **Image produksi:** `npm run build:images`. Tag-nya `<versi>-<commit pendek>`, tidak pernah `latest`.
+- **Migrasi baru:** buat `db/migrations/NNNN_nama.sql` dengan nomor berikutnya, tambahkan ujinya di `db/tests/uji_skema.sql`, terapkan dengan `docker compose run --rm migrate`, lalu perbarui tipe dengan `npm run db:types` (hasilnya `apps/api/src/db/types.ts`, di-commit).

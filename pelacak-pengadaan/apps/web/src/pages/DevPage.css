@@ -1,0 +1,66 @@
+.dev {
+  /* Lebar isi 932 px seperti gambar 19, ditambah jarak tepi. */
+  max-width: calc(932px + 2 * var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-9) var(--space-6) var(--space-9);
+}
+.dev-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+.dev-head .env-badge {
+  margin-bottom: var(--space-3);
+}
+.dev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7);
+  margin-bottom: var(--space-7);
+}
+.table-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-5) var(--space-2);
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--size-body);
+}
+.table th {
+  text-align: left;
+  font-weight: 400;
+  font-size: var(--size-caption-sm);
+  color: var(--text-secondary);
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  border-bottom: 1px solid var(--line-table-head);
+  white-space: nowrap;
+}
+.table td {
+  padding: var(--space-4) var(--space-3) var(--space-4) 0;
+  white-space: nowrap;
+}
+.table tr + tr td {
+  border-top: 1px solid var(--line);
+}
+.table td.wrap {
+  white-space: normal;
+  min-width: 16ch;
+}
+@media (max-width: 767px) {
+  .dev-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dev {
+    padding: var(--space-6) var(--space-4);
+  }
+  .dev-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

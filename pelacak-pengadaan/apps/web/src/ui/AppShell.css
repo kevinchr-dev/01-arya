@@ -1,0 +1,209 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-4) var(--space-6);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-5);
+}
+.sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.sidebar-name {
+  font-size: var(--size-row);
+  font-weight: 600;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--text-on-sidebar-secondary);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--bg-sidebar-active);
+}
+.nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-field);
+  color: var(--text);
+  font-size: var(--size-row);
+}
+.nav a svg {
+  color: var(--action);
+}
+.nav a:hover {
+  text-decoration: none;
+  background: var(--bg-sidebar-active);
+}
+.nav a[aria-current='page'] {
+  background: var(--bg-sidebar-active);
+  font-weight: 600;
+}
+.sidebar-user {
+  margin-top: auto;
+  padding: 0 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.sidebar-user-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sidebar-user-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-user-actions {
+  display: flex;
+  gap: var(--space-4);
+}
+.sidebar-user-name {
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+.sidebar-user-role {
+  font-size: var(--size-caption);
+  color: var(--text-on-sidebar-secondary);
+}
+.sidebar-user .btn-text {
+  justify-content: flex-start;
+  padding: 0;
+  min-width: 0;
+  min-height: var(--tap);
+  font-size: var(--size-caption);
+}
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-8) var(--space-8) var(--space-9);
+}
+.main-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+.show-sidebar {
+  position: fixed;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 20;
+  background: var(--bg-card);
+}
+.topbar {
+  display: none;
+}
+.version-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  background: var(--action-soft);
+  border-radius: var(--radius-card);
+}
+.page-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: var(--size-row);
+  margin-top: var(--space-1);
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+/* Laptop: sidebar bisa disembunyikan. */
+.shell.sidebar-hidden .sidebar {
+  display: none;
+}
+
+/* HP: sidebar menjadi menu buka-tutup. */
+@media (max-width: 767px) {
+  .shell {
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-sidebar);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .sidebar {
+    display: none;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(300px, 85vw);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.25);
+  }
+  .shell.menu-open .sidebar {
+    display: flex;
+  }
+  .sidebar-toggle-desktop,
+  .show-sidebar {
+    display: none !important;
+  }
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+  .page-title {
+    font-size: 32px;
+  }
+}
+@media (min-width: 768px) {
+  .sidebar-close-mobile {
+    display: none !important;
+  }
+}

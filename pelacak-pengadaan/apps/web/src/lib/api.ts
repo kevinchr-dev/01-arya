@@ -1,0 +1,59 @@
+import { useSyncExternalStore } from 'react';
+import type { ApiError } from '@pelacak/shared';
+
+export class ApiFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly body: ApiError,
+  ) {
+    super(body.message);
+  }
+}
+
+// "Versi baru tersedia": API mengirim X-App-Version. Kalau berbeda dari versi web yang terbuka, tampilkan
+// pemberitahuan. Jangan muat ulang otomatis, karena isian form yang sedang diisi akan hilang.
+let serverVersion: string | null = null;
+const listeners = new Set<() => void>();
+function noteVersion(v: string | null) {
+  if (v && v !== serverVersion) {
+    serverVersion = v;
+    listeners.forEach((l) => l());
+  }
+}
+export function useServerVersion(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => serverVersion,
+  );
+}
+
+export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: init.method ?? 'GET',
+      credentials: 'same-origin',
+      headers: init.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    });
+  } catch {
+    throw new ApiFailure(0, { message: 'Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.' });
+  }
+  noteVersion(res.headers.get('X-App-Version'));
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const body = (data as ApiError | null) ?? { message: 'Terjadi kesalahan di server.' };
+    throw new ApiFailure(res.status, body);
+  }
+  return data as T;
+}
