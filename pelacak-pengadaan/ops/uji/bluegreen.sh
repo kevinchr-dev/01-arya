@@ -199,5 +199,12 @@ cek_sama "urutan deployments" "$rows" "deploy success blue $VA,deploy success gr
 echo
 echo "Project uji: $PROJECT (+ -blue, -green). Volume dibiarkan."
 echo "Folder uji:  $UJI_DIR"
-for p in "$PROJECT-blue" "$PROJECT-green" "$PROJECT"; do docker compose -p "$p" stop >/dev/null 2>&1 || true; done
+. "$REPO/ops/uji/_lepas.sh"
+if [ $gagal -eq 0 ]; then
+  lepas_project "$PROJECT-blue" "$PROJECT-green" "$PROJECT-prod" "$PROJECT"
+  echo "Container dan jaringan dilepas."
+else
+  for p in "$PROJECT-blue" "$PROJECT-green" "$PROJECT"; do docker compose -p "$p" stop >/dev/null 2>&1 || true; done
+  echo "Dibiarkan untuk diperiksa. Lepaskan dengan: $(cara_lepas "$PROJECT") (juga $PROJECT-blue dan $PROJECT-green)"
+fi
 [ $gagal -eq 0 ] && echo "SEMUA UJI BLUE-GREEN LULUS" || { echo "ADA UJI BLUE-GREEN GAGAL"; exit 1; }

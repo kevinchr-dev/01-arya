@@ -54,6 +54,7 @@ E2E_BASE_URL="http://localhost:$WEB_PORT" E2E_COMPOSE_DIR="$DIR" E2E_ADMIN_USER=
 
 echo
 echo "LULUS: folder bersih sampai login"
-echo "Project uji: pelacak-uji-bersih-$STAMP (matikan: cd $DIR && npm run dev:stop)"
 echo "Folder uji:  $UJI_DIR"
-(cd "$DIR" && npm run dev:stop >/dev/null 2>&1)
+. "$REPO/ops/uji/_lepas.sh"
+lepas_project "pelacak-uji-bersih-$STAMP"
+echo "Container dan jaringan pelacak-uji-bersih-$STAMP dilepas (volume dibiarkan)."

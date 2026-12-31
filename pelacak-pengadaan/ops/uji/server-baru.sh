@@ -20,7 +20,11 @@ owner_sql() { dc exec -T db sh -c 'psql -X -q -At -v ON_ERROR_STOP=1 -U "$POSTGR
 # Menjalankan perintah sh di dalam volume backup sebuah project: di_backup <project> '<perintah>' (folder = /b).
 di_backup() { docker run --rm -v "${1}_backup:/b" --entrypoint sh postgres:18 -c "$2"; }
 clean() { grep -v -E 'Container|Creating|Created|Starting|Started|Waiting|Healthy|Running|Network|Volume|Built|Building|naming to|exporting|resolving|DONE|load|transferring|\[\+\]|^#|=>' || true; }
-gagal() { echo "GAGAL: $*"; selesai_uji; exit 1; }
+gagal() {
+  echo "GAGAL: $*"; selesai_uji
+  [ -z "${B_PROJECT:-}" ] || echo "Project server B: $B_PROJECT ($(cara_lepas "$B_PROJECT"))"
+  exit 1
+}
 tx() { printf "BEGIN; SELECT set_config('app.request_id', gen_random_uuid()::text, true), set_config('app.user_id', '%s', true) \\\\g /dev/null\n%s\nCOMMIT;\n" "${UID_UJI:-}" "$1" | owner_sql; }
 
 # Menulis file acak ke volume lampiran server A, mencetak "kunci sha256 ukuran".
@@ -145,6 +149,6 @@ n=$(di_backup "$B_PROJECT" 'ls /b/base/*.siap | wc -l' | tr -d ' ')
 [ "$n" -ge 2 ] || gagal "backup di server B tidak siap"
 di_backup "$B_PROJECT" 'cat /b/riwayat-restore.log'
 echo "LULUS: server B dipulihkan ke $T dari salinan di luar server, database dan lampiran sesuai"
-echo "Project server B: $B_PROJECT (matikan dengan: docker compose -p $B_PROJECT stop)"
 selesai_uji
-dcb stop >/dev/null 2>&1
+lepas_uji "$B_PROJECT"
+echo "Volume luar server $UJI_OFFSITE_VOLUME dibiarkan."

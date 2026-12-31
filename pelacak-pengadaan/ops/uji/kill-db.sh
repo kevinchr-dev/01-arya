@@ -32,7 +32,7 @@ echo "$(dc logs db 2>&1 | grep -E 'database system was interrupted|redo done|rea
 
 if [ "$hasil" = "Vendor sudah commit" ]; then
   echo "LULUS: transaksi yang COMMIT ada, transaksi yang terbuka tidak tersimpan sama sekali"
-  selesai_uji; dc stop >/dev/null 2>&1
+  selesai_uji; lepas_uji
 else
   echo "GAGAL: isi tabel tidak sesuai"; selesai_uji; exit 1
 fi

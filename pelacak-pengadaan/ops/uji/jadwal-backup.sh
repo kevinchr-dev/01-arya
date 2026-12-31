@@ -38,5 +38,5 @@ echo "$out" | grep GAGAL
 [ $kode -ne 0 ] && echo "ok   exit $kode" || { echo "GAGAL maintenance tetap jalan dengan TZ salah"; gagal=1; }
 
 selesai_uji
-dc stop >/dev/null 2>&1
+if [ $gagal -eq 0 ]; then lepas_uji; else dc stop >/dev/null 2>&1; fi
 [ $gagal -eq 0 ] && echo "SEMUA UJI JADWAL BACKUP LULUS" || { echo "ADA UJI JADWAL BACKUP GAGAL"; exit 1; }

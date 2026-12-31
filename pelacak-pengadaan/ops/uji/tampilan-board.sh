@@ -22,8 +22,9 @@ cp .env.example .env
 WEB_PORT=$(port)
 sed -i.bak "s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=$(openssl rand -hex 16)/; s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 16)/; s/^DB_PORT=.*/DB_PORT=$(port)/; s/^WEB_PORT=.*/WEB_PORT=$WEB_PORT/; s|^BACKUP_PATH=.*|BACKUP_PATH=$UJI_DIR/backup|; s/^# COMPOSE_PROJECT_NAME=.*/COMPOSE_PROJECT_NAME=pelacak-uji-tampilan-$STAMP/" .env
 rm .env.bak
-stop() { (cd "$DIR" && npm run dev:stop >/dev/null 2>&1) || true; }
-trap stop EXIT
+# Selalu dilepas di akhir, juga kalau gagal: hasil yang perlu diperiksa ada di folder Playwright dan screenshot.
+. "$REPO/ops/uji/_lepas.sh"
+trap 'lepas_project "pelacak-uji-tampilan-$STAMP"' EXIT
 
 langkah "npm run dev (project pelacak-uji-tampilan-$STAMP)"
 npm run dev > "$UJI_DIR/dev.log" 2>&1 || { tail -30 "$UJI_DIR/dev.log"; exit 1; }

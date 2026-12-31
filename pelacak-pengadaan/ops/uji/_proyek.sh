@@ -2,10 +2,12 @@
 # Membuat project compose terpisah dengan nama, port, password, dan folder backup sendiri,
 # supaya uji yang merusak (kill, terapkan) tidak pernah menyentuh database development.
 # Tidak ada "down -v" dan tidak ada penghapusan folder backup: volume dan folder uji dibiarkan,
-# namanya dicetak di akhir supaya bisa diperiksa.
+# namanya dicetak di akhir supaya bisa diperiksa. Uji yang lulus melepas container dan jaringannya (lepas_uji);
+# uji yang gagal membiarkannya untuk diperiksa.
 #   UJI_NAMA=pemulihan . ops/uji/_proyek.sh
 set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+. "$REPO/ops/uji/_lepas.sh"
 UJI_ID="${UJI_NAMA:?UJI_NAMA}-$(date +%Y%m%d%H%M%S)"
 UJI_DIR="${UJI_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/pelacak-uji-XXXXXX")}"
 # Path asli tanpa symlink: di macOS /var -> /private/var, dan Docker Desktop tidak mengikuti symlink
@@ -37,7 +39,16 @@ api_sql() { dc exec -T -e PGPASSWORD="$(grep ^APP_DB_PASSWORD= "$ENV_FILE" | cut
 langkah() { printf '\n== %s\n' "$*"; }
 selesai_uji() {
   echo
-  echo "Project uji: $PROJECT (volume dibiarkan; matikan dengan: docker compose -p $PROJECT stop)"
+  echo "Project uji: $PROJECT (volume dibiarkan)"
   echo "Folder uji:  $UJI_DIR"
 }
+# Uji lulus: lepas project ini (dan project tambahan yang disebut), volume dan folder tetap ada.
+DILEPAS=0
+lepas_uji() {
+  lepas_project "$PROJECT" "$@"
+  DILEPAS=1
+  echo "Container dan jaringan dilepas: $PROJECT${*:+ $*}"
+}
+# Uji gagal (atau berhenti di tengah): container dibiarkan untuk diperiksa; cetak cara melepasnya.
+trap '[ "$DILEPAS" = 1 ] || echo "Container dan jaringan $PROJECT dibiarkan untuk diperiksa. Lepaskan dengan: $(cara_lepas "$PROJECT")"' EXIT
 echo "project $PROJECT, port $UJI_PORT, folder $UJI_DIR"

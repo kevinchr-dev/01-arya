@@ -54,4 +54,4 @@ n=$(ls "$BK"/base/*.siap | wc -l | tr -d ' ')
 [ "$n" -ge 2 ] || { echo "GAGAL: backup sesudah pemulihan tidak siap"; selesai_uji; exit 1; }
 echo "LULUS: $n backup siap, data kembali ke $T, backup sesudah pemulihan berhasil"
 selesai_uji
-dc stop >/dev/null 2>&1
+lepas_uji
