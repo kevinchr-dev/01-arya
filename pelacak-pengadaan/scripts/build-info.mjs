@@ -1,6 +1,6 @@
 // Menulis info build: versi (package.json root), commit lengkap, cabang, waktu build (UTC), migrasi terakhir.
 //   node scripts/build-info.mjs            -> .build-info.json (development)
-//   node scripts/build-info.mjs --print    -> tampilkan sebagai KEY=VALUE untuk docker build --build-arg
+// Image produksi mengisi info yang sama di scripts/build-images.sh, tanpa Node di host.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -36,20 +36,7 @@ const info = {
   dirty,
 };
 
-if (process.argv.includes('--print')) {
-  console.log(
-    [
-      `VERSION=${info.version}`,
-      `GIT_COMMIT=${info.commit}`,
-      `GIT_BRANCH=${info.branch}`,
-      `BUILT_AT=${info.builtAt}`,
-      `LAST_MIGRATION=${info.lastMigration ?? ''}`,
-      `DIRTY=${info.dirty}`,
-    ].join('\n'),
-  );
-} else {
-  writeFileSync(new URL('.build-info.json', root), JSON.stringify(info, null, 2) + '\n');
-  console.log(
-    `info build: ${info.version}, ${info.commit.slice(0, 7)}${dirty ? ' (ada perubahan belum di-commit)' : ''}, ${info.branch}`,
-  );
-}
+writeFileSync(new URL('.build-info.json', root), JSON.stringify(info, null, 2) + '\n');
+console.log(
+  `info build: ${info.version}, ${info.commit.slice(0, 7)}${dirty ? ' (ada perubahan belum di-commit)' : ''}, ${info.branch}`,
+);

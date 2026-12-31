@@ -7,13 +7,16 @@
 # Baris terakhir keluaran: IMAGE_TAG=<tag>
 set -eu
 cd "$(dirname "$0")/.."
+# Server hanya butuh Docker dan git (docs/PANDUAN.md): Node dijalankan di container, bukan di host.
+NODE_IMAGE=node:26-slim
+json_version() { docker run --rm -i "$NODE_IMAGE" node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))"; }
 src=.
 cleanup() { :; }
 if [ -n "${1:-}" ]; then
   commit=$(git rev-parse --verify --quiet "$1^{commit}") || { echo "GAGAL: commit '$1' tidak ditemukan di repo ini" >&2; exit 1; }
   sub=$(git rev-parse --show-prefix)            # pelacak-pengadaan/ kalau akar git di atasnya
   root=$(git rev-parse --show-toplevel)
-  version=$(git show "$commit:${sub}package.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))")
+  version=$(git show "$commit:${sub}package.json" | json_version)
   TAG="$version-$(printf %s "$commit" | cut -c1-7)"
   if docker image inspect "pelacak-api:$TAG" >/dev/null 2>&1 && docker image inspect "pelacak-web:$TAG" >/dev/null 2>&1; then
     echo "image $TAG sudah ada, tidak dibangun ulang"
@@ -26,7 +29,15 @@ if [ -n "${1:-}" ]; then
   src="$wt/src/$sub"
 fi
 cd "$src"
-eval "$(node scripts/build-info.mjs --print)"
+# Info build, sama dengan isi .build-info.json dari scripts/build-info.mjs (development).
+VERSION=$(json_version < package.json)
+GIT_COMMIT=$(git rev-parse HEAD 2>/dev/null || true)
+printf %s "$GIT_COMMIT" | grep -Eq '^[0-9a-f]{40}$' || GIT_COMMIT=0000000000000000000000000000000000000000
+GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo tanpa-git)
+BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+LAST_MIGRATION=$(ls db/migrations | grep '\.sql$' | sort | tail -1 | sed 's/\.sql$//')
+if [ -n "$(git status --porcelain -- . 2>/dev/null)" ]; then DIRTY=true; else DIRTY=false; fi
+[ -n "$VERSION" ] || { echo "GAGAL: versi tidak terbaca dari package.json" >&2; exit 1; }
 TAG="${VERSION}-$(printf %s "$GIT_COMMIT" | cut -c1-7)"
 for app in api web; do
   docker build -q -f "apps/$app/Dockerfile" -t "pelacak-$app:$TAG" \

@@ -8,6 +8,8 @@
 #  5. hanya satu worker yang memegang kunci, sebelum, selama, dan sesudah deploy (diambil sampel terus)
 #  6. ops/status.sh dan tabel deployments sesuai dengan yang terjadi
 # Plus: production menolak commit yang belum pernah berhasil di stage.
+# Skrip server (deploy, rollback, status, build image) dijalankan tanpa Node di host, seperti di server
+# yang hanya punya Docker dan git (docs/PANDUAN.md bagian A): `node` di PATH-nya langsung gagal.
 # Commit uji: A (versi asli), B (versi naik), C (B + API sengaja dirusak).
 set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -15,6 +17,11 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 UJI_DIR="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/pelacak-bg-XXXXXX")" && pwd -P)"
 DIR="$UJI_DIR/repo"; STAMP=$(date +%Y%m%d%H%M%S)
 PROJECT="pelacak-uji-bg-$STAMP"
+mkdir -p "$UJI_DIR/tanpa-node"
+printf '#!/bin/sh\necho "GAGAL: skrip server memanggil node di host" >&2\nexit 127\n' > "$UJI_DIR/tanpa-node/node"
+chmod +x "$UJI_DIR/tanpa-node/node"
+# Dipakai sebagai PATH="$TANPA_NODE" sh ... (bukan fungsi: penugasan di depan fungsi tertinggal sesudahnya di sh).
+TANPA_NODE="$UJI_DIR/tanpa-node:$PATH"
 port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }
 langkah() { printf '\n== %s\n' "$*"; }
 gagal=0
@@ -79,13 +86,13 @@ SAMPLES="$UJI_DIR/sampel-worker.txt"; : > "$SAMPLES"
 SAMPLER=$!
 
 langkah "deploy A (pertama) -> blue"
-sh ops/deploy.sh "$A" 2>&1 | sed 's/^/  | /'
+PATH="$TANPA_NODE" sh ops/deploy.sh "$A" 2>&1 | sed 's/^/  | /'
 printf '%s\n' "$ADMIN_PW" | docker exec -i "$PROJECT-blue-api-1" node apps/api/dist/cli.js buat-admin --username admin --nama "Admin Uji" | sed 's/^/  | /'
 SESI=$(node ops/uji/http.mjs login "$BASE" "$ORIGIN" admin "$ADMIN_PW")
 cek_sama "GET /api/auth/me lewat proxy" "$(node ops/uji/http.mjs me "$BASE" "$SESI")" "200 $VA blue"
 
 langkah "image B dibangun dulu (supaya deploy berlangsung saat request lambat masih berjalan)"
-sh scripts/build-images.sh "$B" | tail -1
+PATH="$TANPA_NODE" sh scripts/build-images.sh "$B" | tail -1
 
 langkah "1. deploy B -> green, selagi beban terus-menerus dan satu request lambat"
 rm -f "$UJI_DIR/stop1"
@@ -103,7 +110,7 @@ LAMBAT=$!
 node ops/uji/http.mjs unggah "$BASE" "$ORIGIN" "$SESI" 20 45 "$UJI_DIR/unggah.json" &
 UNGGAH=$!
 sleep 2
-kode=0; sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-b.log" 2>&1 || kode=$?
+kode=0; PATH="$TANPA_NODE" sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-b.log" 2>&1 || kode=$?
 sed 's/^/  | /' "$UJI_DIR/deploy-b.log"
 cek_sama "deploy B exit" "$kode" 0
 wait $LAMBAT; wait $KUNCI || true; wait $UNGGAH || true
@@ -140,11 +147,11 @@ langkah "3. rollback ke blue, sesi yang sama"
 rm -f "$UJI_DIR/stop2"
 node ops/uji/http.mjs beban "$BASE" "$SESI" "$UJI_DIR/stop2" "$UJI_DIR/beban2.json" & BEBAN=$!
 sleep 2
-sh ops/rollback.sh 2>&1 | sed 's/^/  | /'
+PATH="$TANPA_NODE" sh ops/rollback.sh 2>&1 | sed 's/^/  | /'
 cek_sama "sesi dari sebelum deploy, sesudah rollback" "$(node ops/uji/http.mjs me "$BASE" "$SESI")" "200 $VA blue"
 
 langkah "2. deploy C (rusak) -> green: harus berhenti sebelum proxy pindah"
-kode=0; DEPLOY_READY_TIMEOUT=40 sh ops/deploy.sh "$C" > "$UJI_DIR/deploy-c.log" 2>&1 || kode=$?
+kode=0; DEPLOY_READY_TIMEOUT=40 PATH="$TANPA_NODE" sh ops/deploy.sh "$C" > "$UJI_DIR/deploy-c.log" 2>&1 || kode=$?
 sed 's/^/  | /' "$UJI_DIR/deploy-c.log"
 [ "$kode" -ne 0 ] && ok "deploy C ditolak (exit $kode)" || salah "deploy C seharusnya gagal"
 grep -q 'GAGAL di langkah: uji slot green' "$UJI_DIR/deploy-c.log" && ok "berhenti di langkah 6 (uji slot)" || salah "tidak berhenti di langkah uji slot"
@@ -158,9 +165,9 @@ console.log((s.gagal.length===0?'ok   ':'GAGAL')+' tanpa request gagal ('+s.gaga
 process.exit(s.gagal.length===0?0:1)" || gagal=1
 
 langkah "4. dua deploy bersamaan"
-sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-1.log" 2>&1 & PERTAMA=$!
+PATH="$TANPA_NODE" sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-1.log" 2>&1 & PERTAMA=$!
 sleep 3
-kode=0; sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-2.log" 2>&1 || kode=$?
+kode=0; PATH="$TANPA_NODE" sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-2.log" 2>&1 || kode=$?
 sed 's/^/  kedua | /' "$UJI_DIR/deploy-2.log"
 [ "$kode" -ne 0 ] && grep -q 'sedang berjalan' "$UJI_DIR/deploy-2.log" && ok "deploy kedua ditolak (exit $kode)" || salah "deploy kedua tidak ditolak"
 kode=0; wait $PERTAMA || kode=$?
@@ -171,10 +178,10 @@ cek_sama "sesi lama setelah deploy B lagi" "$(node ops/uji/http.mjs me "$BASE" "
 langkah "production menolak commit yang belum pernah berhasil di stage"
 sed -e 's/^APP_ENV=.*/APP_ENV=production/' -e "s/^COMPOSE_PROJECT_NAME=.*/COMPOSE_PROJECT_NAME=$PROJECT-prod/" .env > .env.production
 echo "STAGE_ENV_FILE=$DIR/.env" >> .env.production
-kode=0; ENV_FILE=.env.production sh ops/deploy.sh "$C" > "$UJI_DIR/prod-c.log" 2>&1 || kode=$?
+kode=0; ENV_FILE=.env.production PATH="$TANPA_NODE" sh ops/deploy.sh "$C" > "$UJI_DIR/prod-c.log" 2>&1 || kode=$?
 sed 's/^/  | /' "$UJI_DIR/prod-c.log"
 [ "$kode" -ne 0 ] && grep -q 'belum pernah berhasil di stage' "$UJI_DIR/prod-c.log" && ok "commit C ditolak untuk production" || salah "production menerima commit C"
-kode=0; ENV_FILE=.env.production sh ops/deploy.sh "$B" > "$UJI_DIR/prod-b.log" 2>&1 || kode=$?
+kode=0; ENV_FILE=.env.production PATH="$TANPA_NODE" sh ops/deploy.sh "$B" > "$UJI_DIR/prod-b.log" 2>&1 || kode=$?
 grep -q 'pernah berhasil di stage' "$UJI_DIR/prod-b.log" && ok "commit B lolos pemeriksaan stage (lalu berhenti: production uji tidak dinyalakan)" || salah "commit B tidak lolos pemeriksaan stage"
 
 langkah "5. kunci worker sepanjang uji"
@@ -191,8 +198,8 @@ process.exit(ok?0:1)" || gagal=1
 echo "  pemegang kunci sekarang: $(echo "SELECT a.application_name FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.locktype='advisory' AND l.objid=72701001 AND l.granted;" | owner_sql)"
 
 langkah "6. status.sh dan tabel deployments"
-sh ops/status.sh | sed 's/^/  | /'
-sh ops/status.sh | grep -q "^Slot aktif : green" && ok "status: slot aktif green" || salah "status slot aktif"
+PATH="$TANPA_NODE" sh ops/status.sh | sed 's/^/  | /'
+PATH="$TANPA_NODE" sh ops/status.sh | grep -q "^Slot aktif : green" && ok "status: slot aktif green" || salah "status slot aktif"
 rows=$(echo "SELECT action||' '||outcome||' '||slot||' '||version FROM deployments ORDER BY deployed_at;" | owner_sql | tr '\n' ',')
 cek_sama "urutan deployments" "$rows" "deploy success blue $VA,deploy success green $VB,rollback success blue $VA,deploy failed green 9.9.2,deploy success green $VB,"
 

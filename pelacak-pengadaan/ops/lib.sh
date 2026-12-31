@@ -46,7 +46,8 @@ cek() { docker run --rm --network "$CORE_NETWORK" -v "$REPO/ops:/ops:ro" \
 
 # Info build image: build_info <tag> -> JSON satu baris
 build_info() { docker run --rm --entrypoint cat "pelacak-api:$1" /app/build-info.json; }
-json_get() { node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)['$1'] ?? ''))"; }
+# Node di container, bukan di host: server hanya butuh Docker dan git.
+json_get() { docker run --rm -i node:26-slim node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)['$1'] ?? ''))"; }
 
 # Mencatat ke deployments sebagai pemilik database. record <deploy|rollback> <success|failed> <slot> <info json> [catatan]
 record() {
