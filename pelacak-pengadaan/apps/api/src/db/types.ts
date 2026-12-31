@@ -541,6 +541,15 @@ export interface Vendors {
   updated_by: string | null;
 }
 
+export interface VFollowupDue {
+  is_scheduled: boolean | null;
+  is_stale: boolean | null;
+  last_event_at: Timestamp | null;
+  next_action: string | null;
+  next_followup_on: string | null;
+  package_id: string | null;
+}
+
 export interface VPartyTime {
   active_seconds: Int8 | null;
   followup_count: number | null;
@@ -693,6 +702,7 @@ export interface DB {
   users: Users;
   v_board: VBoard;
   v_commitments: VCommitments;
+  v_followup_due: VFollowupDue;
   v_party_time: VPartyTime;
   v_project_log: VProjectLog;
   v_requisitions: VRequisitions;

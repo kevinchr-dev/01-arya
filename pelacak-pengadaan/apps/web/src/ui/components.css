@@ -1,0 +1,134 @@
+/* ---------------------------------------------------------------- segmented control */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--button-neutral);
+}
+.segmented-item {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: var(--size-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented-item[aria-pressed='true'] {
+  background: var(--bg-card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+/* ---------------------------------------------------------------- tombol tautan dan popover */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  font-size: var(--size-body);
+  cursor: pointer;
+}
+.popover-anchor {
+  position: relative;
+}
+.popover {
+  position: absolute;
+  z-index: 5;
+  top: 46px;
+  left: 0;
+  width: min(380px, 84vw);
+  padding: var(--space-2) var(--space-5) 10px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+}
+.popover:focus {
+  outline: none;
+}
+.popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--size-row);
+}
+.popover-head strong {
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- label prioritas, titik pihak, batang SLA */
+.priority {
+  flex: none;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: var(--size-caption-sm);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.priority-md {
+  min-width: 40px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: var(--size-body);
+}
+.priority-strong {
+  background: var(--p1-bg);
+  color: var(--p1-text);
+}
+.priority-medium {
+  background: var(--p2-bg);
+  color: var(--text);
+}
+.priority-light {
+  background: var(--p-other-bg);
+  color: var(--text-on-sidebar-secondary);
+}
+.party-dot {
+  flex: none;
+  display: inline-block;
+  border-radius: 50%;
+}
+.sla-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.sla-bar-fill {
+  height: 4px;
+  border-radius: 2px;
+}
+.sla-neutral {
+  background: var(--switch-off);
+}
+.sla-near {
+  background: var(--near-bar);
+}
+.sla-late {
+  background: var(--late-bar);
+}
+.tone-late {
+  color: var(--late-text);
+}
+.tone-near {
+  color: var(--near-text);
+}
+.tone-neutral {
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- pilihan (select) */
+.select {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--field);
+  font-size: var(--size-body);
+}

@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import './ui/tokens.css';
 import './ui/base.css';
+import './ui/components.css';
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -12,6 +13,8 @@ import { ToastProvider } from './ui/index.ts';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.tsx';
 import { DevPage } from './pages/DevPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { BoardPage } from './pages/BoardPage.tsx';
+import { NewProjectPage } from './pages/NewProjectPage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { ErrorPage, LoadingPage, NoAccessPage, NotFoundPage } from './pages/StatusPages.tsx';
 
@@ -28,17 +31,20 @@ function Boot({
     me: ReturnType<typeof useMe>['data'];
   }) => ReactNode;
 }) {
-  const config = useConfig();
   const me = useMe();
-  if (config.isPending || me.isPending) return <LoadingPage />;
+  const config = useConfig(me.data, !me.isPending);
+  if (me.isPending || config.isPending) return <LoadingPage />;
   if (config.isError)
     return <ErrorPage message={config.error.message} onRetry={() => void config.refetch()} />;
   if (me.isError) return <ErrorPage message={me.error.message} onRetry={() => void me.refetch()} />;
   return <>{children({ config: config.data, me: me.data })}</>;
 }
 
-/** Halaman yang butuh login. Pengguna dengan password awal diarahkan ke ganti password. */
-function Protected({ permission }: { permission?: string[] }) {
+/**
+ * Halaman yang butuh login. Pengguna dengan password awal diarahkan ke ganti password.
+ * bare: tanpa sidebar, untuk form satu halaman penuh seperti Project baru.
+ */
+function Protected({ permission, bare = false }: { permission?: string[]; bare?: boolean }) {
   const location = useLocation();
   return (
     <Boot>
@@ -51,7 +57,16 @@ function Protected({ permission }: { permission?: string[] }) {
             <Navigate to="/ganti-password" replace />
           );
         }
+        // Data master selalu ikut untuk sesi yang sah. Kalau tidak ada, sesinya sudah berakhir di server.
+        if (!config.master)
+          return (
+            <ErrorPage
+              message="Sesi Anda sudah berakhir. Muat ulang halaman, lalu login lagi."
+              onRetry={() => window.location.reload()}
+            />
+          );
         const allowed = !permission || permission.some((p) => me.permissions.includes(p));
+        if (bare) return allowed ? <Outlet context={{ me, config }} /> : <NoAccessPage />;
         return (
           <AppShell me={me} config={config}>
             {allowed ? <Outlet context={{ me, config }} /> : <NoAccessPage />}
@@ -86,7 +101,11 @@ const router = createBrowserRouter([
   },
   {
     element: <Protected permission={[PERMISSIONS.projectRead]} />,
-    children: [{ path: '/', element: <PlaceholderPage title="Pengadaan" /> }],
+    children: [{ path: '/', element: <BoardPage /> }],
+  },
+  {
+    element: <Protected permission={[PERMISSIONS.projectWrite]} bare />,
+    children: [{ path: '/project-baru', element: <NewProjectPage /> }],
   },
   {
     element: <Protected permission={[PERMISSIONS.projectRead, PERMISSIONS.logSystemRead]} />,

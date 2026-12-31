@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, formatWorkDays } from './format.js';
+import {
+  formatDate,
+  formatDateTime,
+  formatDuration,
+  formatWorkDays,
+  packageDocument,
+  zonedLocalToIso,
+} from './format.js';
 import { isKnownWebRoute, matchesRoute } from './routes.js';
 import { appEnvError } from './env.js';
 
@@ -14,6 +21,43 @@ describe('format', () => {
   it('hari kerja', () => {
     expect(formatWorkDays([5, 1, 2, 3, 4])).toBe('Senin sampai Jumat');
     expect(formatWorkDays([1, 3])).toBe('Senin, Rabu');
+  });
+});
+
+describe('durasi (detik waktu kerja), dibulatkan ke bawah', () => {
+  const D = 86_400;
+  it('1 hari atau lebih', () => {
+    expect(formatDuration(4 * D + 3_600 + 59, 'card')).toBe('4 hari');
+    expect(formatDuration(4 * D + 3_600 + 59)).toBe('4 hari 1 jam');
+    expect(formatDuration(3 * D)).toBe('3 hari');
+    expect(formatDuration(2 * D + 5 * 3_600 + 3_599)).toBe('2 hari 5 jam');
+  });
+  it('kurang dari 1 hari dan kurang dari 1 jam', () => {
+    expect(formatDuration(D - 1, 'card')).toBe('23 jam');
+    expect(formatDuration(18 * 3_600)).toBe('18 jam');
+    expect(formatDuration(3_599)).toBe('59 menit');
+    expect(formatDuration(25 * 60 + 59, 'card')).toBe('25 menit');
+    expect(formatDuration(0)).toBe('0 menit');
+  });
+  it('nilai negatif (terlewat) dibaca sebagai besarnya', () => {
+    expect(formatDuration(-4 * D - 10, 'card')).toBe('4 hari');
+  });
+});
+
+describe('isian waktu dibaca di zona aplikasi', () => {
+  it('jam Jakarta ke UTC, tidak bergantung zona browser', () => {
+    expect(zonedLocalToIso('2026-12-28T09:30', 'Asia/Jakarta')).toBe('2026-12-28T02:30:00.000Z');
+    expect(zonedLocalToIso('2027-01-01T03:00', 'Asia/Jakarta')).toBe('2026-12-31T20:00:00.000Z');
+    expect(zonedLocalToIso('2026-07-01T12:00', 'Europe/Amsterdam')).toBe('2026-07-01T10:00:00.000Z');
+  });
+});
+
+describe('dokumen paket di kartu', () => {
+  it('belum ada, satu RF tanpa dan dengan PO, beberapa RF', () => {
+    expect(packageDocument([], [])).toBe('belum ada RF');
+    expect(packageDocument(['RF-2026-0153'], [])).toBe('RF-2026-0153');
+    expect(packageDocument(['RF-2026-0150'], ['PO-2026-0088'])).toBe('PO-2026-0088');
+    expect(packageDocument(['RF-1', 'RF-2'], ['PO-1'])).toBe('2 RF');
   });
 });
 

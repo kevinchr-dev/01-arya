@@ -66,6 +66,7 @@ export function AppShell({ me, config, children }: { me: Me; config: PublicConfi
     // Pindah dulu, baru hapus sesi di cache, supaya tidak sempat diarahkan ke /login?next=...
     await navigate('/login', { replace: true });
     qc.setQueryData(['me'], null);
+    qc.removeQueries({ queryKey: ['board'] });
   };
 
   const items = [

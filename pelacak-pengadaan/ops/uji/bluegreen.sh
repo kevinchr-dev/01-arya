@@ -11,7 +11,8 @@
 # Commit uji: A (versi asli), B (versi naik), C (B + API sengaja dirusak).
 set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-UJI_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pelacak-bg-XXXXXX")"
+# Path asli tanpa symlink (macOS: /var -> /private/var); Docker Desktop tidak mengikutinya untuk bind mount.
+UJI_DIR="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/pelacak-bg-XXXXXX")" && pwd -P)"
 DIR="$UJI_DIR/repo"; STAMP=$(date +%Y%m%d%H%M%S)
 PROJECT="pelacak-uji-bg-$STAMP"
 port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }

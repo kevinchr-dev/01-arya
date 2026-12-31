@@ -8,7 +8,8 @@ set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT_GIT="$(git -C "$REPO" rev-parse --show-toplevel)"
 SUB="${REPO#"$ROOT_GIT"}"; SUB="${SUB#/}"
-UJI_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pelacak-bersih-XXXXXX")"
+# Path asli tanpa symlink (macOS: /var -> /private/var); Docker Desktop tidak mengikutinya untuk bind mount.
+UJI_DIR="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/pelacak-bersih-XXXXXX")" && pwd -P)"
 DIR="$UJI_DIR/repo"
 STAMP=$(date +%Y%m%d%H%M%S)
 port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }

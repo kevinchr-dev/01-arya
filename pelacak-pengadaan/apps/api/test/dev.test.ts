@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
 import { devInfo } from '@pelacak/shared';
@@ -18,7 +19,11 @@ describe('/api/dev/info di development', () => {
     expect(info.database.ok).toBe(true);
     if (info.database.ok) {
       expect(info.database.data.postgresVersion).toMatch(/^18\./);
-      expect(info.database.data.lastMigration).toMatch(/^0011_/);
+      const latest = readdirSync(t.cfg.migrationsDir)
+        .filter((f) => f.endsWith('.sql'))
+        .sort()
+        .at(-1);
+      expect(info.database.data.lastMigration).toBe(latest);
       expect(info.database.data.pendingMigrations).toEqual([]);
     }
     expect(info.calendar).toMatchObject({

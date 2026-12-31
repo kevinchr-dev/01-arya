@@ -8,8 +8,8 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 |---|---|
 | 0. Skema database | Selesai. Diuji di PostgreSQL 18 lewat Docker (`db/migrate.sh` asli dan `uji_skema.sql`) |
 | 1. Fondasi | Selesai 2026-12-30. CI GitHub belum pernah berjalan (repo belum punya remote) |
-| 2. Blue-green | Selesai 2026-12-30, menunggu persetujuan pemilik. Diuji di komputer pengembang, belum di server sungguhan |
-| 3. Project dan board | Belum |
+| 2. Blue-green | Selesai 2026-12-30. Diuji di komputer pengembang, belum di server sungguhan |
+| 3. Project dan board | Selesai 2026-12-30, menunggu persetujuan pemilik. Tambah paket baru ada di API; tombolnya ikut halaman detail di tahap 4 |
 | 4. Follow up dan detail | Belum |
 | 5. Admin | Belum |
 | 6. Log, laporan, ekspor | Belum |
@@ -48,10 +48,10 @@ Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah 
 - `GET /config`, board kedua tampilan, panduan prioritas, form project baru, tambah paket.
 
 **Selesai jika**
-- [ ] Urutan kartu terbukti dengan data: P2 terlewat, P1 aman, P3 aman, lalu yang dijeda
-- [ ] Mengubah nama tahap dan warna pihak di database mengubah board tanpa perubahan kode
-- [ ] Project P1 tanpa alasan ditolak di form dan di API
-- [ ] Sama dengan gambar `01`, `02`, `03`, `17`
+- [x] Urutan kartu terbukti dengan data: P2 terlewat, P1 aman, P3 aman, lalu yang dijeda. `apps/api/test/board.test.ts`
+- [x] Mengubah nama tahap dan warna pihak di database mengubah board tanpa perubahan kode. `apps/api/test/board.test.ts`, termasuk menambah prioritas
+- [x] Project P1 tanpa alasan ditolak di form dan di API. `tests/e2e/board.spec.ts`, `apps/api/test/projects.test.ts`
+- [x] Sama dengan gambar `01`, `02`, `03`, `17`. `ops/uji/tampilan-board.sh`, juga `18` di 390 px
 
 ## 4. Follow up dan detail
 - Form follow up, lampiran, detail paket, pindah tahap, tunda, lanjutkan, RF, PO/SPK, BAST, selesai, batal, janji, vendor paket, koreksi, hapus isi bukti.

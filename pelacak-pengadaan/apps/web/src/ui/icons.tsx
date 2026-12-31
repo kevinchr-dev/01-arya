@@ -42,3 +42,10 @@ export const SidebarIcon = () => (
     <path d="M9 4.5v15" />
   </svg>
 );
+
+export const InfoIcon = () => (
+  <svg {...common} width={18} height={18}>
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M12 11v5.5M12 7.5v.1" />
+  </svg>
+);

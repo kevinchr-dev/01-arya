@@ -1,0 +1,234 @@
+.board-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+.board-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.section-title {
+  font-size: var(--size-section);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.board-muted {
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- perlu di-follow up hari ini */
+.today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.today-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: 14px 0;
+  margin: 0 var(--space-5);
+}
+.today-row + .today-row {
+  border-top: 1px solid var(--line);
+}
+.today-main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.today-title {
+  font-size: var(--size-row);
+  font-weight: 600;
+}
+.today-sla {
+  font-weight: 500;
+}
+.today-empty {
+  padding: 14px var(--space-5);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- kepala board */
+.board-section:has(.columns) {
+  gap: 18px;
+}
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+.board-toolbar .link-btn {
+  margin-bottom: -10px;
+}
+.board-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.guide-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-list li {
+  display: flex;
+  gap: 14px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+.guide-list .priority {
+  width: 36px;
+  padding: 2px 0;
+}
+.guide-list strong {
+  font-weight: 600;
+}
+.workflow-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------------------------------------------------------------- kolom dan kartu */
+.columns-scroll {
+  overflow-x: auto;
+  margin: 0 -8px;
+  padding: 0 8px 12px;
+}
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--space-5);
+  align-items: start;
+}
+.columns-party {
+  grid-auto-columns: minmax(250px, 1fr);
+}
+.columns-stage {
+  grid-auto-columns: minmax(230px, 1fr);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.column-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  font-size: var(--size-row);
+  font-weight: 600;
+}
+.column-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.column-count {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.column-empty {
+  padding: var(--space-1);
+  color: var(--text-secondary);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px var(--space-5);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+}
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card-title-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card-title {
+  margin: 0;
+  font-size: var(--size-row);
+  font-weight: 600;
+}
+.card-tag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card-sla {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.card-sla-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--space-2);
+  font-size: var(--size-caption);
+}
+.card-sla-status {
+  font-weight: 500;
+}
+.card-note {
+  font-size: var(--size-caption);
+  color: var(--text-secondary);
+}
+.card-follow {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: 12px;
+  background: var(--action-soft);
+  color: var(--action);
+  font-size: var(--size-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+.closed-row {
+  gap: var(--space-4);
+}
+
+@media (max-width: 767px) {
+  .board-page {
+    gap: var(--space-8);
+  }
+  .board-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .board-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .columns-party,
+  .columns-stage {
+    grid-auto-columns: minmax(250px, 80vw);
+  }
+}

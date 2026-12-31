@@ -26,6 +26,10 @@
   --p-other-bg: #f0f0f3;
   --env-badge-bg: #ffe99a;
   --env-badge-text: #1d1d1f;
+  /* Titik kolom tanpa warna pihak: "Menunggu" di tampilan Pemegang, dan kolom tahap. */
+  --dot-waiting: #aeaeb2;
+  --dot-neutral: #c7c7cc;
+  --choice-selected: #eef5fc;
 
   --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', system-ui, sans-serif;
   --size-title: 40px;

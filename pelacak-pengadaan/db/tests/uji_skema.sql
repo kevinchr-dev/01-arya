@@ -190,5 +190,26 @@ SELECT pg_temp.ok('batas login dan sesi ada di settings, berupa angka positif',
   count(*) = 5 AND bool_and((value #>> '{}')::int > 0)) FROM settings
   WHERE key IN ('auth.session_hours', 'auth.login_max_failures', 'auth.login_max_failures_ip', 'auth.login_window_minutes', 'auth.password_min_length');
 SELECT pg_temp.ok('aplikasi bisa membaca migrasi terbaru', count(*) = 1) FROM schema_migrations WHERE file LIKE '%0011_%';
+\echo '--- perlu di-follow up hari ini'
+INSERT INTO projects (name, priority_id, pic_id) SELECT 'Proyektor ruang kuliah', id, :'uid' FROM priorities WHERE code = 'P3';
+INSERT INTO packages (project_id, package_type_id, workflow_id, name)
+  SELECT j.id, t.id, w.id, t.name FROM projects j, package_types t, workflows w WHERE j.name = 'Proyektor ruang kuliah' AND t.name IN ('Barang', 'Jasa');
+SELECT p.id AS lama FROM packages p JOIN projects j ON j.id = p.project_id WHERE j.name = 'Proyektor ruang kuliah' AND p.name = 'Barang' \gset
+SELECT p.id AS baru FROM packages p JOIN projects j ON j.id = p.project_id WHERE j.name = 'Proyektor ruang kuliah' AND p.name = 'Jasa' \gset
+SELECT pg_temp.move(:'lama', 'Spesifikasi', 'Internal', now() - interval '20 days');
+SELECT pg_temp.move(:'baru', 'Spesifikasi', 'Internal', now() - interval '1 hour');
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT pg_temp.ok('paket tanpa kejadian baru lebih dari 5 hari kerja perlu dikonfirmasi', is_stale AND NOT is_scheduled) FROM v_followup_due WHERE package_id = :'lama';
+SELECT pg_temp.ok('paket yang baru bergerak tidak masuk daftar', NOT is_stale AND NOT is_scheduled) FROM v_followup_due WHERE package_id = :'baru';
+WITH e AS (INSERT INTO project_events (project_id, package_id, event_type, occurred_at, summary)
+  SELECT project_id, id, 'followup', now(), 'Follow up ke Pak Hadi' FROM packages WHERE id = :'baru' RETURNING id, package_id)
+INSERT INTO followups (event_id, package_id, party_id, contact_name, channel_id, question, response, answer, next_action, next_action_by, next_followup_on, no_evidence_reason)
+SELECT e.id, e.package_id, p.id, 'Pak Hadi', c.id, 'Kapan spesifikasi siap?', 'answered', 'Besok', 'Tanya lagi', app_user_id(),
+       (now() AT TIME ZONE app_timezone())::date, 'Lupa simpan tangkapan layar'
+FROM e, parties p, channels c WHERE p.name = 'Internal' AND c.name = 'WhatsApp';
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT pg_temp.ok('jadwal follow up yang sudah tiba masuk daftar', is_scheduled AND NOT is_stale AND next_action = 'Tanya lagi') FROM v_followup_due WHERE package_id = :'baru';
+SELECT pg_temp.ok('paket yang sudah ditutup tidak masuk daftar', count(*) = 0) FROM v_followup_due f JOIN v_board b USING (package_id) WHERE b.outcome IS NOT NULL;
+SELECT pg_temp.ok('aplikasi bisa membaca daftar follow up', has_table_privilege('app_rw', 'v_followup_due', 'SELECT'));
 ROLLBACK;
 \echo 'SEMUA UJI LULUS'

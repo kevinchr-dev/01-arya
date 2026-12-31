@@ -48,3 +48,46 @@ export function formatBytes(n: number): string {
   }
   return `${i === 0 ? v : Math.floor(v)} ${units[i]}`;
 }
+
+const DAY = 86_400;
+const HOUR = 3_600;
+
+/**
+ * Detik waktu kerja -> teks. Satu fungsi untuk semua layar, dibulatkan ke bawah.
+ *   kartu board: "4 hari", "18 jam", "25 menit"
+ *   tempat lain: "4 hari 1 jam", "18 jam", "25 menit"
+ * Nilai negatif dibaca sebagai besarnya; tanda terlewat ditentukan dari sla_status, bukan dari teks ini.
+ */
+export function formatDuration(seconds: number, style: 'card' | 'full' = 'full'): string {
+  const s = Math.floor(Math.abs(seconds));
+  const days = Math.floor(s / DAY);
+  const hours = Math.floor((s % DAY) / HOUR);
+  if (days >= 1) return style === 'card' || hours === 0 ? `${days} hari` : `${days} hari ${hours} jam`;
+  if (s >= HOUR) return `${Math.floor(s / HOUR)} jam`;
+  return `${Math.floor(s / 60)} menit`;
+}
+
+/** Dokumen paket di kartu: satu RF -> nomor PO kalau ada, kalau tidak nomor RF; lebih dari satu -> "2 RF". */
+export function packageDocument(rfNumbers: readonly string[], poNumbers: readonly string[]): string {
+  if (rfNumbers.length === 0) return 'belum ada RF';
+  if (rfNumbers.length > 1) return `${rfNumbers.length} RF`;
+  return poNumbers[0] ?? rfNumbers[0]!;
+}
+
+/** Selisih jam dinding zona waktu terhadap UTC pada saat tertentu (milidetik). */
+function zoneOffsetMs(ts: number, timeZone: string): number {
+  const p = parts(new Date(ts).toISOString(), timeZone);
+  const wall = Date.UTC(Number(p.y), p.m - 1, p.d, Number(p.hh), Number(p.mm));
+  return wall - Math.floor(ts / 60_000) * 60_000;
+}
+
+/** Isian datetime-local ("2026-12-28T09:30") dibaca sebagai jam di zona app.timezone, lalu ke ISO UTC. */
+export function zonedLocalToIso(local: string, timeZone: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
+  if (!m) throw new Error(`Waktu tidak valid: ${local}`);
+  const guess = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  let ts = guess - zoneOffsetMs(guess, timeZone);
+  const again = guess - zoneOffsetMs(ts, timeZone);
+  if (again !== ts) ts = again;
+  return new Date(ts).toISOString();
+}

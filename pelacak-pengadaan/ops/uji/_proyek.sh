@@ -8,6 +8,9 @@ set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 UJI_ID="${UJI_NAMA:?UJI_NAMA}-$(date +%Y%m%d%H%M%S)"
 UJI_DIR="${UJI_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/pelacak-uji-XXXXXX")}"
+# Path asli tanpa symlink: di macOS /var -> /private/var, dan Docker Desktop tidak mengikuti symlink
+# untuk bind mount, sehingga folder backup diam-diam berada di dalam VM, bukan di komputer ini.
+UJI_DIR="$(cd "$UJI_DIR" && pwd -P)"
 PROJECT="pelacak-uji-$UJI_ID"
 # Port acak yang sedang kosong, hanya di localhost.
 UJI_PORT="${UJI_PORT:-$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')}"
