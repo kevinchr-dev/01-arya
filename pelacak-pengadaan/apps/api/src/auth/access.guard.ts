@@ -4,7 +4,7 @@ import type { Request } from 'express';
 import { ACCESS_KEY, type Access } from './access.decorator.js';
 import { AccessDeniedError } from '../common/errors.js';
 import { CONFIG, DATABASE } from '../common/context.js';
-import type { Config } from '../config.js';
+import { originAllowed, type Config } from '../config.js';
 import type { Database } from '../db/database.js';
 import { readSessionToken, resolveSession } from './sessions.js';
 
@@ -37,7 +37,7 @@ export class AccessGuard implements CanActivate {
     }
 
     // Request yang mengubah data harus datang dari halaman aplikasi sendiri.
-    if (!SAFE_METHODS.has(req.method) && !this.cfg.appOrigins.includes(req.get('origin') ?? '')) {
+    if (!SAFE_METHODS.has(req.method) && !originAllowed(this.cfg.appOrigins, req.get('origin'))) {
       throw new AccessDeniedError(
         HttpStatus.FORBIDDEN,
         'Permintaan ditolak karena asalnya tidak dikenal.',

@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig } from '../src/config.js';
+import { ConfigError, loadConfig, originAllowed } from '../src/config.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'pelacak-cfg-'));
 const buildInfo = join(dir, 'build-info.json');
@@ -61,6 +61,42 @@ describe('isian lain', () => {
       loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: 'http://localhost:5173,localhost' }),
     ).toThrow(/APP_ORIGIN/);
     expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: '' })).toThrow(/APP_ORIGIN/);
+  });
+  it('APP_ORIGIN https://*.domain: semua subdomain satu tingkat, hanya https', () => {
+    const cfg = loadConfig({
+      ...base,
+      APP_ENV: 'stage',
+      APP_ORIGIN: 'https://*.Kevinchr.com, https://pengadaan.kampus.ac.id',
+    });
+    expect(cfg.appOrigins).toEqual(['https://*.kevinchr.com', 'https://pengadaan.kampus.ac.id']);
+    const boleh = (o: string | undefined) => originAllowed(cfg.appOrigins, o);
+    expect(boleh('https://pelacak.kevinchr.com')).toBe(true);
+    expect(boleh('https://pengadaan-2.kevinchr.com')).toBe(true);
+    expect(boleh('https://pengadaan.kampus.ac.id')).toBe(true);
+    for (const o of [
+      'https://kevinchr.com', // domain induk tidak termasuk
+      'https://a.b.kevinchr.com', // hanya satu tingkat
+      'http://pelacak.kevinchr.com', // tanpa HTTPS
+      'https://pelacak.kevinchr.com:8443', // port lain
+      'https://evil-kevinchr.com',
+      'https://pelacak.kevinchr.com.evil.net',
+      'https://*.kevinchr.com',
+      'https://-x.kevinchr.com',
+      'https://pelacak.kevinchr.com/',
+      'null',
+      '',
+      undefined,
+    ]) {
+      expect(boleh(o), String(o)).toBe(false);
+    }
+    for (const bad of [
+      'https://*.com',
+      'http://*.kevinchr.com',
+      'https://a.*.kevinchr.com',
+      'https://*kevinchr.com',
+    ]) {
+      expect(() => loadConfig({ ...base, APP_ENV: 'stage', APP_ORIGIN: bad }), bad).toThrow(/APP_ORIGIN/);
+    }
   });
   it('TRUST_PROXY angka berarti jumlah hop proxy; selain itu daftar alamat', () => {
     expect(loadConfig({ ...base, APP_ENV: 'stage', TRUST_PROXY: '2' }).trustProxy).toBe(2);

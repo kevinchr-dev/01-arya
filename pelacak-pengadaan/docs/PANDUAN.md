@@ -13,7 +13,7 @@ Butuh Docker Engine dengan Compose v2, git, dan akses ke repo.
 
 1. Ambil kode: `git clone <repo>` lalu masuk ke folder `pelacak-pengadaan/`.
 2. Buat `.env` dari `.env.example`:
-   - `APP_ENV=production` (atau `stage`), password acak untuk setiap akun database (`openssl rand -hex 24`), `APP_ORIGIN` = alamat publik HTTPS, `TRUST_PROXY=2`.
+   - `APP_ENV=production` (atau `stage`), password acak untuk setiap akun database (`openssl rand -hex 24`), `APP_ORIGIN` = alamat publik HTTPS (atau `https://*.domain` kalau subdomainnya bisa berganti), `TRUST_PROXY=2`.
    - `BACKUP_PATH` di disk lain daripada database kalau ada.
    - Salinan di luar server: `OFFSITE_REPOSITORY` dan `OFFSITE_PASSWORD`. Untuk folder (NAS lewat NFS, disk USB), pasang dulu di server lalu isi `OFFSITE_PATH` dengan foldernya dan `OFFSITE_REPOSITORY=/offsite/pelacak`. Untuk S3/MinIO: `OFFSITE_REPOSITORY=s3:https://<alamat>/<bucket>` dengan `OFFSITE_S3_KEY_ID` dan `OFFSITE_S3_SECRET`. Kosong = belum ada salinan di luar server.
    - Simpan salinan `.env` di luar server (lihat di atas).

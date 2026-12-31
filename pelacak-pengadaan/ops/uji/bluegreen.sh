@@ -45,7 +45,8 @@ echo "A=$A ($VA)  B=$B ($VB)  C=$C (9.9.2, rusak)"
 
 langkah ".env stage untuk uji"
 PROXY_PORT=$(port)
-BASE="http://127.0.0.1:$PROXY_PORT"; ORIGIN="https://pengadaan.uji"
+# APP_ORIGIN memakai wildcard: request uji datang dari satu subdomain, cek-deploy dari subdomain lain.
+BASE="http://127.0.0.1:$PROXY_PORT"; ORIGIN="https://app.pengadaan.uji"
 CEK_PW="cek-$(openssl rand -hex 12)"; ADMIN_PW="admin-$(openssl rand -hex 12)"
 cat > .env <<ENV
 APP_ENV=stage
@@ -62,7 +63,7 @@ BACKUP_KEEP_DAYS=14
 BACKUP_PATH=$UJI_DIR/backup
 PROXY_BIND=127.0.0.1
 PROXY_PORT=$PROXY_PORT
-APP_ORIGIN=$ORIGIN
+APP_ORIGIN=https://*.pengadaan.uji
 TRUST_PROXY=1
 DEPLOY_CHECK_USER=cek-deploy
 DEPLOY_CHECK_PASSWORD=$CEK_PW

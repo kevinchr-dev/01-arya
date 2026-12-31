@@ -10,7 +10,7 @@ Hasil pemeriksaan sebelum dipakai. Setiap butir menyebut buktinya. "Diperbaiki" 
 | Cookie | `HttpOnly`, `SameSite=Lax`, `Secure` di stage dan production | `auth.test.ts` "berhasil: cookie HttpOnly, SameSite=Lax" |
 | Tebak password | Dibatasi per akun dan per IP (angka di admin panel), pesan gagal sama untuk username dan password salah | `auth.test.ts` |
 | Sesi lama | Kedaluwarsa, dicabut saat logout, ganti password, atau pengguna dinonaktifkan | `auth.test.ts` |
-| CSRF | Permintaan yang mengubah data harus ber-`Origin` `APP_ORIGIN`, ditambah `SameSite=Lax` | `auth.test.ts` "POST tanpa Origin aplikasi ditolak" |
+| CSRF | Permintaan yang mengubah data harus ber-`Origin` `APP_ORIGIN` (alamat persis, atau satu tingkat subdomain untuk `https://*.domain`), ditambah `SameSite=Lax` | `auth.test.ts` "POST tanpa Origin aplikasi ditolak" |
 
 ## Hak akses
 | Butir | Keadaan | Bukti |

@@ -39,9 +39,11 @@ quiet() { _log=$(mktemp); if "$@" > "$_log" 2>&1; then rm -f "$_log"; else _c=$?
 slot_tag() { docker inspect -f '{{.Config.Image}}' "$PROJECT-$1-api-1" 2>/dev/null | sed 's/^pelacak-api://'; }
 slot_running() { [ "$(docker inspect -f '{{.State.Running}}' "$PROJECT-$1-api-1" 2>/dev/null)" = true ]; }
 
-# Menjalankan ops/cek-slot.mjs di network aplikasi.
+# Menjalankan ops/cek-slot.mjs di network aplikasi. Origin-nya alamat pertama di APP_ORIGIN;
+# untuk https://*.domain dipakai cek-deploy.domain (wildcard menerima subdomain apa pun).
 cek() { docker run --rm --network "$CORE_NETWORK" -v "$REPO/ops:/ops:ro" \
-  -e CEK_USER="${DEPLOY_CHECK_USER:-}" -e CEK_PASSWORD="${DEPLOY_CHECK_PASSWORD:-}" -e CEK_ORIGIN="${APP_ORIGIN%%,*}" \
+  -e CEK_USER="${DEPLOY_CHECK_USER:-}" -e CEK_PASSWORD="${DEPLOY_CHECK_PASSWORD:-}" \
+  -e CEK_ORIGIN="$(printf %s "${APP_ORIGIN%%,*}" | sed 's#^https://\*\.#https://cek-deploy.#')" \
   node:26-slim node /ops/cek-slot.mjs "$@"; }
 
 # Info build image: build_info <tag> -> JSON satu baris

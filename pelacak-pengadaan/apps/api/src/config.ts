@@ -15,7 +15,7 @@ export interface Config {
   appEnv: AppEnv;
   isDevelopment: boolean;
   db: { host: string; port: number; database: string; user: 'app_api'; password: string; poolMax: number };
-  /** Asal halaman aplikasi yang boleh mengirim request pengubah data (cek Origin). */
+  /** Asal halaman aplikasi yang boleh mengirim request pengubah data (cek Origin, lihat originAllowed). */
   appOrigins: string[];
   /** false, jumlah hop proxy (angka), atau daftar alamat/subnet proxy. */
   trustProxy: string | number | false;
@@ -31,6 +31,46 @@ export interface Config {
 
 export class ConfigError extends Error {}
 
+const WILDCARD =
+  /^https:\/\/\*\.((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)(:\d+)?\/?$/i;
+const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+/**
+ * Satu isian APP_ORIGIN dalam bentuk bakunya, atau null kalau tidak sah.
+ * Alamat biasa menjadi origin-nya; https://*.domain hanya untuk https dan domain paling sedikit dua bagian
+ * (https://*.com ditolak).
+ */
+export function parseOriginRule(v: string): string | null {
+  const w = WILDCARD.exec(v);
+  if (w) return `https://*.${w[1]!.toLowerCase()}${w[2] ?? ''}`;
+  if (v.includes('*')) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Origin sebuah request cocok dengan salah satu aturan dari parseOriginRule. */
+export function originAllowed(rules: readonly string[], origin: string | undefined): boolean {
+  if (!origin) return false;
+  if (rules.some((rule) => !rule.includes('*') && rule === origin)) return true;
+  let u: URL;
+  try {
+    u = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (u.origin !== origin || u.protocol !== 'https:') return false;
+  return rules.some((rule) => {
+    const m = /^https:\/\/\*\.([^:]+)(?::(\d+))?$/.exec(rule);
+    if (!m || u.port !== (m[2] ?? '')) return false;
+    const suffix = `.${m[1]}`;
+    return u.hostname.endsWith(suffix) && LABEL.test(u.hostname.slice(0, -suffix.length));
+  });
+}
+
 const schema = z.object({
   DB_HOST: z.string().min(1, 'DB_HOST wajib diisi'),
   DB_PORT: z.coerce.number().int().positive().default(5432),
@@ -38,6 +78,7 @@ const schema = z.object({
   APP_DB_PASSWORD: z.string().min(1, 'APP_DB_PASSWORD wajib diisi'),
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   // Satu alamat, atau beberapa dipisah koma (development: localhost dan 127.0.0.1).
+  // Boleh juga https://*.domain: semua subdomain satu tingkat di bawah domain itu.
   APP_ORIGIN: z
     .string()
     .transform((v) =>
@@ -48,7 +89,12 @@ const schema = z.object({
     )
     .pipe(
       z
-        .array(z.url('APP_ORIGIN wajib berupa alamat lengkap, mis. https://pengadaan.kampus.ac.id'))
+        .array(
+          z.string().refine((v) => parseOriginRule(v) !== null, {
+            error: (i) =>
+              `'${String(i.input)}' bukan alamat lengkap (mis. https://pengadaan.kampus.ac.id) atau https://*.domain`,
+          }),
+        )
         .min(1, 'APP_ORIGIN wajib diisi'),
     ),
   TRUST_PROXY: z.string().default(''),
@@ -99,7 +145,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       password: e.APP_DB_PASSWORD,
       poolMax: e.DB_POOL_MAX,
     },
-    appOrigins: e.APP_ORIGIN.map((u) => new URL(u).origin),
+    appOrigins: e.APP_ORIGIN.map((u) => parseOriginRule(u) as string),
     // Angka = jumlah proxy di depan API (proxy aplikasi, lalu proxy kampus). Selain itu daftar alamat/subnet.
     trustProxy:
       e.TRUST_PROXY === '' ? false : /^\d+$/.test(e.TRUST_PROXY) ? Number(e.TRUST_PROXY) : e.TRUST_PROXY,
