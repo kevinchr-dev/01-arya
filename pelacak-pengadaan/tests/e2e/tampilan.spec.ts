@@ -1,4 +1,4 @@
-// Screenshot board, project baru, detail, follow up, dan admin di tiga lebar layar (gambar 01 sampai 07, 10 sampai 18).
+// Screenshot board, project baru, detail, follow up, admin, log, dan laporan di tiga lebar layar (gambar 01 sampai 18).
 // Hanya berjalan di stack uji berisi data contoh (ops/uji/tampilan-board.sh, E2E_CONTOH=1).
 import { expect, test } from '@playwright/test';
 import { loginAs, shot, users } from './users.ts';
@@ -132,5 +132,27 @@ for (const width of [1440, 1024, 390]) {
       await expect(page.locator('.admin-table').first()).toBeVisible();
       await page.screenshot({ path: shot(`${file}-${width}`), fullPage: true, animations: 'disabled' });
     }
+  });
+}
+
+for (const width of [1440, 1024, 390]) {
+  test(`log dan laporan di lebar ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await loginAs(page, users().admin);
+    await expect(page.getByRole('heading', { name: 'Bola sedang di siapa' })).toBeVisible();
+    await page.goto('/log');
+    await expect(page.locator('.log-tr').nth(1)).toBeVisible();
+    await page.screenshot({ path: shot(`log-project-${width}`), fullPage: true, animations: 'disabled' });
+    await page.getByRole('button', { name: 'Sistem' }).click();
+    await expect(page.getByPlaceholder('Cari pengguna, IP, data, atau perangkat')).toBeVisible();
+    await expect(page.locator('.log-tr').nth(1)).toBeVisible();
+    await page.screenshot({ path: shot(`log-sistem-${width}`), fullPage: true, animations: 'disabled' });
+    await page.goto('/laporan');
+    await expect(page.getByRole('heading', { name: 'Per pihak' })).toBeVisible();
+    await page.screenshot({
+      path: shot(`belum-ada-mockup-laporan-${width}`),
+      fullPage: true,
+      animations: 'disabled',
+    });
   });
 }

@@ -9,6 +9,7 @@
     { "path": "/login" },
     { "path": "/ganti-password" },
     { "path": "/log" },
+    { "path": "/laporan" },
     { "path": "/admin" },
     { "path": "/admin/sla" },
     { "path": "/admin/prioritas" },

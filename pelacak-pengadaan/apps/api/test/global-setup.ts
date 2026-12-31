@@ -16,6 +16,7 @@ declare module 'vitest' {
       ownerPassword: string;
       appPassword: string;
       database: string;
+      loadDatabase: string;
       freshDatabase: string;
     };
     schemaTest: { exitCode: number; output: string };
@@ -63,6 +64,19 @@ export default async function setup(project: TestProject) {
   ]);
   if (created.exitCode !== 0) throw new Error(created.output);
   await migrate(c, 'pengadaan_awal');
+  // Database ketiga untuk uji beban log (50.000 kejadian), supaya uji lain tidak ikut melambat.
+  const load = await c.exec([
+    'psql',
+    '-X',
+    '-U',
+    OWNER,
+    '-d',
+    'pengadaan',
+    '-c',
+    'CREATE DATABASE pengadaan_beban',
+  ]);
+  if (load.exitCode !== 0) throw new Error(load.output);
+  await migrate(c, 'pengadaan_beban');
 
   project.provide('db', {
     host: c.getHost(),
@@ -71,6 +85,7 @@ export default async function setup(project: TestProject) {
     appPassword: APP_PASSWORD,
     database: 'pengadaan',
     freshDatabase: 'pengadaan_awal',
+    loadDatabase: 'pengadaan_beban',
   });
   project.provide('schemaTest', { exitCode: schema.exitCode, output: schema.output });
   return async () => {

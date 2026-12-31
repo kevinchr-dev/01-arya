@@ -31,6 +31,9 @@ import { ProjectsService } from './projects/projects.service.js';
 import { AccessService } from './manage/access.service.js';
 import { GeneralService } from './manage/general.service.js';
 import { ManageController } from './manage/manage.controller.js';
+import { LogReader } from './reports/log-reader.service.js';
+import { ReportService } from './reports/report.service.js';
+import { ReportsController } from './reports/reports.controller.js';
 import { MasterService } from './manage/master.service.js';
 import { StructureService } from './manage/structure.service.js';
 
@@ -56,6 +59,7 @@ export class AppModule {
         EventsController,
         AttachmentsController,
         ManageController,
+        ReportsController,
         HealthController,
         // /dev hanya ada di development. Di mode lain alamatnya memang tidak terdaftar.
         ...(cfg.isDevelopment ? [DevController] : []),
@@ -75,6 +79,8 @@ export class AppModule {
         MasterService,
         AccessService,
         GeneralService,
+        LogReader,
+        ReportService,
         ...(cfg.isDevelopment ? [DevService] : []),
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: APP_INTERCEPTOR, useClass: ReadLogInterceptor },

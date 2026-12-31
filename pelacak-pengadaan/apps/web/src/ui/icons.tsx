@@ -54,3 +54,17 @@ export const ChevronLeftIcon = () => (
     <path d="M15 5l-7 7 7 7" />
   </svg>
 );
+export const SearchIcon = () => (
+  <svg {...common} width={20} height={20}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 4.5 4.5" />
+  </svg>
+);
+export const ReportIcon = () => (
+  <svg {...common}>
+    <path d="M4 20h16" />
+    <rect x="5" y="11" width="3.5" height="6" rx="1" />
+    <rect x="10.25" y="6" width="3.5" height="11" rx="1" />
+    <rect x="15.5" y="9" width="3.5" height="8" rx="1" />
+  </svg>
+);

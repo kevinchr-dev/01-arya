@@ -80,3 +80,27 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   }
   return data as T;
 }
+
+/** Mengunduh file (misalnya ekspor Excel). Error dari server tetap berupa ApiFailure dengan pesannya. */
+export async function download(path: string, fallbackName: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, { credentials: 'same-origin' });
+  } catch {
+    throw new ApiFailure(0, { message: 'Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.' });
+  }
+  noteVersion(res.headers.get('X-App-Version'));
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as ApiError | null;
+    throw new ApiFailure(res.status, body ?? { message: 'Terjadi kesalahan di server.' });
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

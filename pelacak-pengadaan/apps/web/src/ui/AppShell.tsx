@@ -6,7 +6,7 @@ import { api, useServerVersion } from '../lib/api.ts';
 import { useBackupStatus } from '../lib/admin.ts';
 import { allowedSections } from '../pages/admin/sections.tsx';
 import { Button } from './Button.tsx';
-import { AdminIcon, BoardIcon, LogIcon, MenuIcon, SidebarIcon } from './icons.tsx';
+import { AdminIcon, BoardIcon, LogIcon, MenuIcon, ReportIcon, SidebarIcon } from './icons.tsx';
 import './AppShell.css';
 
 const ENV_LABEL: Record<PublicConfig['appEnv'], string | null> = {
@@ -99,6 +99,7 @@ export function AppShell({ me, config, children }: { me: Me; config: PublicConfi
       icon: <LogIcon />,
       show: has(PERMISSIONS.projectRead) || has(PERMISSIONS.logSystemRead),
     },
+    { to: '/laporan', label: 'Laporan', icon: <ReportIcon />, show: has(PERMISSIONS.projectRead) },
     {
       to: '/admin',
       label: 'Admin', // scan-ok: label menu, bukan nama role

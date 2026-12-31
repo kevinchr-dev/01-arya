@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import ExcelJS from 'exceljs';
 import { PERMISSIONS, type MasterData, type PackageDetail, type PackageEvents } from '@pelacak/shared';
 import { createProject, defaultChoice, prioritiesByLevel, type Staff } from './board-helpers.js';
 import { createUser, login, ORIGIN, type TestApp } from './helpers.js';
@@ -136,4 +137,26 @@ export async function moveTo(
   );
   if (r.status !== 201) throw new Error(`pindah: ${r.status} ${JSON.stringify(r.body)}`);
   return r.body as { eventId: string };
+}
+
+/** Mengunduh ekspor Excel dan membukanya dengan exceljs. */
+export async function downloadWorkbook(
+  t: TestApp,
+  s: Staff,
+  path: string,
+  query: Record<string, string>,
+): Promise<{ status: number; headers: Record<string, string>; book: ExcelJS.Workbook }> {
+  const res = await t.http
+    .get(`/api${path}`)
+    .query(query)
+    .set('Cookie', s.cookie)
+    .buffer(true)
+    .parse((r, cb) => {
+      const chunks: Buffer[] = [];
+      r.on('data', (c: Buffer) => chunks.push(c));
+      r.on('end', () => cb(null, Buffer.concat(chunks)));
+    });
+  const book = new ExcelJS.Workbook();
+  if (res.status === 200) await book.xlsx.load(Uint8Array.from(res.body as Buffer).buffer);
+  return { status: res.status, headers: res.headers as Record<string, string>, book };
 }

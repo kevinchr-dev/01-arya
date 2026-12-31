@@ -18,7 +18,8 @@ import { BoardPage } from './pages/BoardPage.tsx';
 import { NewProjectPage } from './pages/NewProjectPage.tsx';
 import { FollowUpRoute } from './pages/FollowUpSheet.tsx';
 import { PackagePage } from './pages/package/PackagePage.tsx';
-import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { LogPage } from './pages/log/LogPage.tsx';
+import { ReportPage } from './pages/log/ReportPage.tsx';
 import { ADMIN_SECTIONS, AdminIndex, AdminSection } from './pages/admin/sections.tsx';
 import { ErrorPage, LoadingPage, NoAccessPage, NotFoundPage } from './pages/StatusPages.tsx';
 
@@ -125,7 +126,11 @@ const router = createBrowserRouter([
   },
   {
     element: <Protected permission={[PERMISSIONS.projectRead, PERMISSIONS.logSystemRead]} />,
-    children: [{ path: '/log', element: <PlaceholderPage title="Log" /> }],
+    children: [{ path: '/log', element: <LogPage /> }],
+  },
+  {
+    element: <Protected permission={[PERMISSIONS.projectRead]} />,
+    children: [{ path: '/laporan', element: <ReportPage /> }],
   },
   {
     element: <Protected permission={[PERMISSIONS.adminManage, PERMISSIONS.userManage]} />,

@@ -30,6 +30,15 @@
   --dot-waiting: #aeaeb2;
   --dot-neutral: #c7c7cc;
   --choice-selected: #eef5fc;
+  /* Titik jenis di log (gambar 08, 09). */
+  --kind-followup: #0066cc;
+  --kind-transition: #5e5ce6;
+  --kind-document: #34b3a0;
+  --kind-correction: #f59a23;
+  --kind-read: #aeaeb2;
+  --kind-write: #0066cc;
+  --kind-login: #34b3a0;
+  --kind-job: #f59a23;
 
   --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', system-ui, sans-serif;
   --size-title: 40px;

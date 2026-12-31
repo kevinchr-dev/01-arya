@@ -8,17 +8,23 @@ function parts(iso: string, timeZone: string) {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
     hourCycle: 'h23',
   });
   const p = Object.fromEntries(f.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return { y: p.year!, m: Number(p.month), d: Number(p.day), hh: p.hour!, mm: p.minute! };
+  return { y: p.year!, m: Number(p.month), d: Number(p.day), hh: p.hour!, mm: p.minute!, ss: p.second! };
 }
 
 /** "23 Des 2026, 10.15" dalam zona app.timezone. */
-export function formatDateTime(iso: string, timeZone: string, opts: { year?: boolean } = {}): string {
+export function formatDateTime(
+  iso: string,
+  timeZone: string,
+  opts: { year?: boolean; seconds?: boolean; comma?: boolean } = {},
+): string {
   const p = parts(iso, timeZone);
   const date = opts.year === false ? `${p.d} ${MONTHS[p.m - 1]}` : `${p.d} ${MONTHS[p.m - 1]} ${p.y}`;
-  return `${date}, ${p.hh}.${p.mm}`;
+  const time = opts.seconds ? `${p.hh}.${p.mm}.${p.ss}` : `${p.hh}.${p.mm}`;
+  return opts.comma === false ? `${date} ${time}` : `${date}, ${time}`;
 }
 
 /** Tanggal tanpa jam (YYYY-MM-DD), tidak lewat new Date() supaya tidak bergeser zona. */

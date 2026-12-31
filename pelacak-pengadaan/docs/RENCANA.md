@@ -12,7 +12,7 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 | 3. Project dan board | Selesai 2026-12-30, menunggu persetujuan pemilik. Tambah paket baru ada di API; tombolnya ikut halaman detail di tahap 4 |
 | 4. Follow up dan detail | Selesai 2026-12-31, menunggu persetujuan pemilik. Layar yang belum ada di mockup perlu dilihat pemilik dulu (DESAIN.md) |
 | 5. Admin | Selesai 2026-12-31, menunggu persetujuan pemilik. Vendor dan kontak serta Role dan izin belum ada di mockup dan perlu dilihat pemilik dulu (DESAIN.md) |
-| 6. Log, laporan, ekspor | Belum |
+| 6. Log, laporan, ekspor | Selesai 2026-12-31, menunggu persetujuan pemilik. Halaman Laporan belum ada di mockup dan perlu dilihat pemilik dulu (DESAIN.md) |
 | 7. Siap dipakai | Belum |
 
 ## 1. Fondasi
@@ -78,10 +78,10 @@ Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah 
 
 ## 6. Log, laporan, ekspor
 **Selesai jika**
-- [ ] Mencari nomor PO menemukan seluruh riwayat paketnya, termasuk sebelum PO terbit
-- [ ] Angka laporan cocok dengan hitungan manual untuk tiga paket contoh
-- [ ] Dengan 50.000 kejadian, pencarian log selesai di bawah 1 detik. Kalau tidak, tambahkan indeks lewat migrasi baru
-- [ ] Ekspor Excel terbuka benar dan ekspornya tercatat
+- [x] Mencari nomor PO menemukan seluruh riwayat paketnya, termasuk sebelum PO terbit. `apps/api/test/logs.test.ts` (follow up dan kejadian "dibuat" ikut ketemu), cari dan saring lewat UI di `tests/e2e/log.spec.ts`
+- [x] Angka laporan cocok dengan hitungan manual untuk tiga paket contoh. `apps/api/test/report.test.ts`: tiga paket di alur kerja sendiri dengan waktu pasti di November 2026 (termasuk jeda, tahap yang masih berjalan, janji meleset, dan rentang yang memotong sebagian), hitungannya ditulis di komentar uji
+- [x] Dengan 50.000 kejadian, pencarian log selesai di bawah 1 detik. `apps/api/test/log-load.test.ts` di database sendiri (`pengadaan_beban`): paket dengan follow up, lampiran, RF, vendor, PO, ditambah catatan sampai 50.000. Lewat HTTP, terlama sekitar 660 ms (kata yang tidak ada di mana pun). Tidak perlu indeks baru: `search_text` disusun di view, jadi indeks tidak bisa dipakai; yang dipercepat adalah kuerinya (lihat KEPUTUSAN.md tahap 6)
+- [x] Ekspor Excel terbuka benar dan ekspornya tercatat. File dibuka ulang dengan exceljs di `logs.test.ts` dan `report.test.ts` (judul kolom, jumlah baris, tanggal sebagai tanggal Excel, angka hari kerja), lalu `system_logs` diperiksa: satu baris `write`/`export` dengan saringan dan jumlah barisnya. Unduhan dari browser dan barisnya di log sistem di `tests/e2e/log.spec.ts`
 
 ## 7. Siap dipakai
 - Tugas harian, backup lampiran, salinan backup di luar server, HTTPS, panduan pemasangan dan pemulihan, uji tiga lebar layar, uji keyboard, pemeriksaan keamanan.
