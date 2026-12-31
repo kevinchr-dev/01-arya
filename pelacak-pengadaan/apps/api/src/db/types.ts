@@ -163,6 +163,16 @@ export interface Holidays {
   updated_by: string | null;
 }
 
+export interface IdempotencyKeys {
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  key: string;
+  request_hash: string;
+  response_body: Json;
+  response_status: number;
+  user_id: string;
+}
+
 export interface Packages {
   created_at: Generated<Timestamp>;
   created_by: string | null;
@@ -424,6 +434,10 @@ export interface Stages {
   is_active: Generated<boolean>;
   name: string;
   position: number;
+  /**
+   * Dokumen yang harus dimiliki setiap RF aktif sebelum paket masuk tahap ini
+   */
+  requires_document: string | null;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
   workflow_id: string;
@@ -679,6 +693,7 @@ export interface DB {
   followups: Followups;
   handovers: Handovers;
   holidays: Holidays;
+  idempotency_keys: IdempotencyKeys;
   package_types: PackageTypes;
   package_vendors: PackageVendors;
   packages: Packages;

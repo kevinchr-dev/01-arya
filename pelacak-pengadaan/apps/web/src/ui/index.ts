@@ -6,3 +6,7 @@ export { ToastProvider, useToast } from './Toast.tsx';
 export { SegmentedControl } from './SegmentedControl.tsx';
 export { Popover } from './Popover.tsx';
 export { PartyDot, PriorityBadge, SlaBar, priorityTone, slaTone } from './badges.tsx';
+export { Sheet, SheetBar, DiscardPrompt } from './Sheet.tsx';
+export { Switch } from './Switch.tsx';
+export { FilePicker } from './FilePicker.tsx';
+export { FormLine, FormStack } from './FormRows.tsx';

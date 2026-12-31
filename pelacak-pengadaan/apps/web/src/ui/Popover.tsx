@@ -8,10 +8,15 @@ export function Popover({
   trigger,
   title,
   children,
+  triggerClassName = 'link-btn',
+  closeOnSelect = false,
 }: {
   trigger: ReactNode;
   title: string;
   children: ReactNode;
+  triggerClassName?: string;
+  /** Menu tindakan: klik pada tombol di dalam panel menutup panel (tindakannya membuka lembar sendiri). */
+  closeOnSelect?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -43,7 +48,7 @@ export function Popover({
       <button
         ref={button}
         type="button"
-        className="link-btn"
+        className={triggerClassName}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((v) => !v)}
@@ -51,7 +56,17 @@ export function Popover({
         {trigger}
       </button>
       {open && (
-        <div ref={panel} id={id} className="popover" role="dialog" aria-label={title} tabIndex={-1}>
+        <div
+          ref={panel}
+          id={id}
+          className="popover"
+          role="dialog"
+          aria-label={title}
+          tabIndex={-1}
+          onClick={(e) => {
+            if (closeOnSelect && (e.target as HTMLElement).closest('.popover-body button')) setOpen(false);
+          }}
+        >
           <div className="popover-head">
             <strong>{title}</strong>
             <button
@@ -65,7 +80,7 @@ export function Popover({
               Tutup
             </button>
           </div>
-          {children}
+          <div className="popover-body">{children}</div>
         </div>
       )}
     </div>

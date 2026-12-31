@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { hash } from '@node-rs/argon2';
 
-export const E2E_USERS_FILE = 'test-results/e2e-users.json';
+// Bisa diarahkan ke file lain (ops/uji/tampilan-board.sh), supaya pengguna uji development tidak tertimpa.
+export const E2E_USERS_FILE = process.env.E2E_USERS_FILE ?? 'test-results/e2e-users.json';
 
 function psql(sql: string): string {
   const files = (process.env.E2E_COMPOSE_FILES ?? 'compose.yaml').split(',').flatMap((f) => ['-f', f]);

@@ -6,7 +6,7 @@ export class AppError extends HttpException {
   constructor(
     status: number,
     message: string,
-    readonly extra: { code?: string; fields?: Record<string, string> } = {},
+    readonly extra: { code?: string; fields?: Record<string, string>; detail?: unknown } = {},
   ) {
     super(message, status);
   }

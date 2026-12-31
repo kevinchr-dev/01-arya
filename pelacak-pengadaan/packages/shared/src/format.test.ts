@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDate,
+  formatDateLong,
   formatDateTime,
   formatDuration,
   formatWorkDays,
   packageDocument,
   zonedLocalToIso,
+  formatDayShort,
+  isoToLocalParts,
+  offDay,
 } from './format.js';
 import { isKnownWebRoute, matchesRoute } from './routes.js';
 import { appEnvError } from './env.js';
@@ -80,4 +84,29 @@ describe('APP_ENV', () => {
     expect(appEnvError('prod')).toContain('"prod"');
     expect(appEnvError('stage')).toBeNull();
   });
+});
+
+describe('isian tanggal dan hari libur', () => {
+  const cal = { workDays: [1, 2, 3, 4, 5], holidays: [{ day: '2026-12-25', name: 'Natal' }] };
+  it('waktu ISO ke isian lokal di zona aplikasi', () => {
+    expect(isoToLocalParts('2026-12-28T03:30:00Z', 'Asia/Jakarta')).toEqual({
+      date: '2026-12-28',
+      time: '10:30',
+    });
+    expect(isoToLocalParts('2026-12-31T18:05:00Z', 'Asia/Jakarta')).toEqual({
+      date: '2027-01-01',
+      time: '01:05',
+    });
+  });
+  it('libur dan akhir pekan menawarkan hari kerja berikutnya', () => {
+    expect(offDay('2026-12-25', cal)).toEqual({ reason: 'Natal', next: '2026-12-28' });
+    expect(offDay('2026-12-26', cal)).toEqual({ reason: 'bukan hari kerja', next: '2026-12-28' });
+    expect(offDay('2026-12-28', cal)).toBeNull();
+    expect(formatDayShort('2026-12-30')).toBe('30 Des');
+  });
+});
+
+it('formatDateLong memakai nama bulan lengkap', () => {
+  expect(formatDateLong('2027-01-29')).toBe('29 Januari 2027');
+  expect(formatDateLong('2026-11-09', { year: false })).toBe('9 November');
 });

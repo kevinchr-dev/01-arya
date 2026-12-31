@@ -1,7 +1,7 @@
 #!/bin/sh
 # Bukti tahap 2 (docs/RENCANA.md), di salinan repo dan project compose terpisah dengan APP_ENV=stage:
 #  1. deploy blue -> green selagi ada request terus-menerus: tidak ada satu pun yang gagal,
-#     termasuk request lambat (tertahan >= 20 detik) yang sedang berjalan saat proxy pindah
+#     termasuk request lambat (tertahan >= 20 detik) dan unggahan 20 MB yang sedang berjalan saat proxy pindah
 #  2. versi yang sengaja dirusak berhenti sebelum proxy pindah; pengguna tetap di versi lama
 #  3. rollback mengembalikan versi lama; sesi yang sama tetap berlaku (tidak login ulang)
 #  4. dua deploy bersamaan: yang kedua ditolak
@@ -99,11 +99,14 @@ KUNCI=$!
 sleep 1
 node ops/uji/http.mjs lambat "$BASE" "$ORIGIN" "$LAMBAT_SESI" "$UJI_DIR/lambat.json" &
 LAMBAT=$!
+# Unggahan sebesar batas lampiran, dikirim pelan selama ~45 detik supaya proxy pindah di tengahnya.
+node ops/uji/http.mjs unggah "$BASE" "$ORIGIN" "$SESI" 20 45 "$UJI_DIR/unggah.json" &
+UNGGAH=$!
 sleep 2
 kode=0; sh ops/deploy.sh "$B" > "$UJI_DIR/deploy-b.log" 2>&1 || kode=$?
 sed 's/^/  | /' "$UJI_DIR/deploy-b.log"
 cek_sama "deploy B exit" "$kode" 0
-wait $LAMBAT; wait $KUNCI || true
+wait $LAMBAT; wait $KUNCI || true; wait $UNGGAH || true
 sleep 5; touch "$UJI_DIR/stop1"; wait $BEBAN
 pindah=$(grep 'proxy dipindah ke' "$UJI_DIR/deploy-b.log" | cut -c1-19)
 lambat=$(cat "$UJI_DIR/lambat.json"); echo "  request lambat: $lambat"; echo "  proxy pindah pada: $pindah"
@@ -114,6 +117,16 @@ const okWaktu = new Date(l.mulai) < p && p < new Date(l.selesai);
 console.log((okStatus?'ok   ':'GAGAL')+' request lambat selesai 204 dari blue setelah '+l.detik+' detik');
 console.log((okWaktu?'ok   ':'GAGAL')+' proxy pindah SAAT request lambat masih berjalan');
 process.exit(okStatus&&okWaktu?0:1)" || gagal=1
+unggah=$(cat "$UJI_DIR/unggah.json"); echo "  unggahan: $unggah" | cut -c1-400
+node -e "
+const u=$unggah; const p=new Date('$pindah'.replace(' ','T'));
+const okSimpan = u.status===201 && u.slot==='blue' && u.ukuran===20*1024*1024;
+const okWaktu = new Date(u.mulai) < p && p < new Date(u.selesai);
+const okFile = u.unduh && u.unduh.status===200 && u.unduh.ukuran===u.ukuran && u.unduh.samaHash;
+console.log((okSimpan?'ok   ':'GAGAL')+' unggahan 20 MB tersimpan (201) oleh blue setelah '+u.detik+' detik');
+console.log((okWaktu?'ok   ':'GAGAL')+' proxy pindah SAAT unggahan masih berjalan');
+console.log((okFile?'ok   ':'GAGAL')+' file yang diunduh lagi (lewat green) utuh, SHA-256 sama');
+process.exit(okSimpan&&okWaktu&&okFile?0:1)" || gagal=1
 node -e "
 const s=require('$UJI_DIR/beban1.json');
 console.log('  beban: '+s.total+' request, dilayani '+JSON.stringify(s.dilayani));

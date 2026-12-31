@@ -7,7 +7,7 @@ interface Account {
   name?: string;
 }
 export const users = (): { fresh: Account; reader: Account; admin: Account } =>
-  JSON.parse(readFileSync('test-results/e2e-users.json', 'utf8'));
+  JSON.parse(readFileSync(process.env.E2E_USERS_FILE ?? 'test-results/e2e-users.json', 'utf8'));
 
 export async function loginAs(page: Page, a: Account) {
   await page.goto('/login');

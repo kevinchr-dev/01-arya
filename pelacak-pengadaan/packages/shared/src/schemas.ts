@@ -37,6 +37,9 @@ export const masterData = z.object({
       name: z.string(),
       position: z.number(),
       defaultPartyId: z.string().nullable(),
+      evidenceRequired: z.boolean(),
+      /** Dokumen yang harus dimiliki setiap RF aktif sebelum masuk tahap ini. */
+      requiresDocument: z.enum(['rf', 'po', 'handover']).nullable(),
       isActive: z.boolean(),
     }),
   ),
@@ -70,6 +73,34 @@ export const masterData = z.object({
   slaTargets: z.array(
     z.object({ priorityId: z.string(), stageId: z.string(), partyId: z.string(), targetDays: z.number() }),
   ),
+  channels: z.array(
+    z.object({ id: z.string(), name: z.string(), needsWrittenSummary: z.boolean(), isActive: z.boolean() }),
+  ),
+  reasons: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['hold', 'return', 'cancel']),
+      name: z.string(),
+      pausesSla: z.boolean(),
+      isActive: z.boolean(),
+    }),
+  ),
+  vendors: z.array(z.object({ id: z.string(), name: z.string(), isActive: z.boolean() })),
+  contacts: z.array(
+    z.object({
+      id: z.string(),
+      partyId: z.string(),
+      vendorId: z.string().nullable(),
+      name: z.string(),
+      phone: z.string().nullable(),
+    }),
+  ),
+  /** Kalender kerja untuk peringatan tanggal libur di form. Hitungan durasi tetap di database. */
+  calendar: z.object({
+    workDays: z.array(z.number()),
+    holidays: z.array(z.object({ day: z.string(), name: z.string() })),
+  }),
+  settings: z.object({ attachmentMaxMb: z.number(), evidenceRequired: z.boolean() }),
 });
 export type MasterData = z.infer<typeof masterData>;
 

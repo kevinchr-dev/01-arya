@@ -22,6 +22,27 @@ export function formatDateTime(iso: string, timeZone: string, opts: { year?: boo
 }
 
 /** Tanggal tanpa jam (YYYY-MM-DD), tidak lewat new Date() supaya tidak bergeser zona. */
+const MONTHS_LONG = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+/** "2027-01-29" -> "29 Januari 2027"; tanpa tahun: "29 Januari". Untuk tanggal yang berdiri sendiri (detail paket). */
+export function formatDateLong(day: string, opts: { year?: boolean } = {}): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS_LONG[m! - 1]}${opts.year === false ? '' : ` ${y}`}`;
+}
+
 export function formatDate(day: string): string {
   const [y, m, d] = day.split('-').map(Number);
   return `${d} ${MONTHS[m! - 1]} ${y}`;
@@ -90,4 +111,50 @@ export function zonedLocalToIso(local: string, timeZone: string): string {
   const again = guess - zoneOffsetMs(ts, timeZone);
   if (again !== ts) ts = again;
   return new Date(ts).toISOString();
+}
+
+/** "23 Des" untuk tanggal YYYY-MM-DD. */
+export function formatDayShort(day: string): string {
+  const [, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS[m! - 1]}`;
+}
+
+/** Waktu ISO -> isian tanggal ("2026-12-28") dan jam ("09:30") di zona app.timezone. */
+export function isoToLocalParts(iso: string, timeZone: string): { date: string; time: string } {
+  const p = parts(iso, timeZone);
+  return {
+    date: `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`,
+    time: `${p.hh}:${p.mm}`,
+  };
+}
+
+export interface WorkCalendar {
+  workDays: number[];
+  holidays: { day: string; name: string }[];
+}
+
+function isoWeekday(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  const w = new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay();
+  return w === 0 ? 7 : w;
+}
+
+function addDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d! + 1)).toISOString().slice(0, 10);
+}
+
+/**
+ * Kalau tanggal jatuh di hari libur atau bukan hari kerja: alasannya dan hari kerja berikutnya.
+ * Hanya untuk peringatan di form; hitungan durasi tetap di database.
+ */
+export function offDay(day: string, cal: WorkCalendar): { reason: string; next: string } | null {
+  const why = (d: string) =>
+    cal.holidays.find((h) => h.day === d)?.name ??
+    (cal.workDays.includes(isoWeekday(d)) ? null : 'bukan hari kerja');
+  const reason = why(day);
+  if (!reason || cal.workDays.length === 0) return null;
+  let next = addDay(day);
+  for (let i = 0; i < 366 && why(next); i++) next = addDay(next);
+  return { reason, next };
 }

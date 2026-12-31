@@ -30,17 +30,40 @@ export function useServerVersion(): string | null {
   );
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export interface ApiInit {
+  method?: string;
+  body?: unknown;
+  /** Dikirim sebagai multipart: isian JSON di bagian "data", file di bagian "files". */
+  files?: readonly File[];
+  /** Satu kunci per isian form, supaya klik Simpan dua kali atau kirim ulang tidak membuat dua entri. */
+  idempotencyKey?: string;
+}
+
+export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
   let res: Response;
+  const headers: Record<string, string> = {};
+  let body: BodyInit | undefined;
+  if (init.files?.length) {
+    const form = new FormData();
+    form.append('data', JSON.stringify(init.body ?? {}));
+    for (const f of init.files) form.append('files', f, f.name);
+    body = form;
+  } else if (init.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(init.body);
+  }
+  if (init.idempotencyKey) headers['Idempotency-Key'] = init.idempotencyKey;
   try {
     res = await fetch(`/api${path}`, {
       method: init.method ?? 'GET',
       credentials: 'same-origin',
-      headers: init.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      headers,
+      body,
     });
   } catch {
-    throw new ApiFailure(0, { message: 'Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi.' });
+    throw new ApiFailure(0, {
+      message: 'Tidak bisa terhubung ke server. Isian Anda masih ada; periksa koneksi, lalu simpan lagi.',
+    });
   }
   noteVersion(res.headers.get('X-App-Version'));
   if (res.status === 204) return undefined as T;

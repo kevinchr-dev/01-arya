@@ -223,3 +223,6 @@ a.env-badge:hover {
   text-decoration: none;
   filter: brightness(0.96);
 }
+.notice-warn {
+  background: #fff6e5;
+}

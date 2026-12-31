@@ -1,7 +1,8 @@
 #!/bin/sh
-# Screenshot board (gambar 01, 02, 03, 18) dan project baru (17) berisi data contoh, di lebar 1440, 1024, 390.
+# Screenshot board (gambar 01, 02, 03, 18), project baru (17), detail paket (05), follow up (04, 06, 07) berisi data contoh, di lebar 1440, 1024, 390.
 # Berjalan di stack development terpisah (project compose, port, folder backup sendiri), jadi database
-# development tidak terisi data contoh. Hasil: test-results/screens/{board-*,project-baru-*}.png
+# development tidak terisi data contoh. Hasil: test-results/screens/*.png
+# Argumen opsional: spec Playwright lain yang ikut dijalankan di stack ini, misalnya tests/e2e (semua).
 set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT_GIT="$(git -C "$REPO" rev-parse --show-toplevel)"
@@ -34,9 +35,11 @@ echo "$PW" | npm run cli -- buat-admin --username dimas --nama "Dimas" 2>&1 | ta
 UID_ADMIN=$(docker compose exec -T db sh -c 'psql -X -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id FROM users WHERE username = '"'"'dimas'"'"'"')
 docker compose exec -T db sh -c 'psql -X -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v uid='"$UID_ADMIN" < ops/uji/contoh-board.sql
 
-langkah "screenshot (Playwright)"
+[ $# -gt 0 ] || set -- tests/e2e/tampilan.spec.ts
+langkah "screenshot (Playwright): $*"
 cd "$REPO"
 E2E_CONTOH=1 E2E_BASE_URL="http://localhost:$WEB_PORT" E2E_COMPOSE_DIR="$DIR" E2E_ADMIN_USER=dimas E2E_ADMIN_PASSWORD="$PW" \
-  npx playwright test tests/e2e/tampilan.spec.ts --output "$UJI_DIR/playwright"
+  E2E_USERS_FILE="$UJI_DIR/e2e-users.json" \
+  npx playwright test "$@" --output "$UJI_DIR/playwright"
 echo
 echo "Screenshot: $REPO/test-results/screens/"

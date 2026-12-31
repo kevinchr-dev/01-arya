@@ -10,7 +10,6 @@ import {
 } from '@pelacak/shared';
 import { api, ApiFailure } from '../lib/api.ts';
 import { Button, PriorityBadge, useToast } from '../ui/index.ts';
-import './NewProjectPage.css';
 
 type Errors = Record<string, string>;
 
@@ -102,12 +101,12 @@ export function NewProjectPage() {
   }
 
   return (
-    <form className="new-project" onSubmit={submit} noValidate>
-      <div className="np-bar">
-        <Link to="/" className="np-cancel">
+    <form className="form-page" onSubmit={submit} noValidate>
+      <div className="form-bar">
+        <Link to="/" className="form-cancel">
           Batal
         </Link>
-        <h1 className="np-title">Project baru</h1>
+        <h1 className="form-title">Project baru</h1>
         <Button type="submit" variant="primary" disabled={blocked} aria-disabled={blocked}>
           {saving ? 'Menyimpan…' : 'Simpan'}
         </Button>
@@ -119,13 +118,13 @@ export function NewProjectPage() {
         </p>
       )}
 
-      <section className="np-section">
-        <h2 className="np-heading">Kebutuhan</h2>
-        <div className="np-group">
-          <label className="np-stack">
-            <span className="np-label">Nama project</span>
+      <section className="form-section">
+        <h2 className="form-heading">Kebutuhan</h2>
+        <div className="form-group">
+          <label className="form-stack">
+            <span className="form-label">Nama project</span>
             <input
-              className="np-input"
+              className="form-input"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: UPS ruang server"
@@ -136,10 +135,10 @@ export function NewProjectPage() {
             />
             {err('name')}
           </label>
-          <label className="np-stack">
-            <span className="np-label">Apa yang dibutuhkan</span>
+          <label className="form-stack">
+            <span className="form-label">Apa yang dibutuhkan</span>
             <textarea
-              className="np-input"
+              className="form-input"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -152,9 +151,9 @@ export function NewProjectPage() {
         </div>
       </section>
 
-      <section className="np-section">
-        <div className="np-heading-row">
-          <h2 className="np-heading" id={`${id}-priority`}>
+      <section className="form-section">
+        <div className="form-heading-row">
+          <h2 className="form-heading" id={`${id}-priority`}>
             Prioritas
           </h2>
           <button
@@ -166,15 +165,15 @@ export function NewProjectPage() {
             {showExamples ? 'Sembunyikan contoh' : 'Lihat contoh'}
           </button>
         </div>
-        <p className="np-help">Baca dari atas, lalu berhenti di jawaban &quot;ya&quot; yang pertama.</p>
+        <p className="form-help">Baca dari atas, lalu berhenti di jawaban &quot;ya&quot; yang pertama.</p>
         <div
-          className="np-group"
+          className="form-group"
           role="radiogroup"
           aria-labelledby={`${id}-priority`}
           aria-describedby={described('priorityId')}
         >
           {priorities.map((p) => (
-            <label key={p.id} className={p.id === priorityId ? 'np-choice is-selected' : 'np-choice'}>
+            <label key={p.id} className={p.id === priorityId ? 'form-choice is-selected' : 'form-choice'}>
               <input
                 type="radio"
                 name="priority"
@@ -184,21 +183,21 @@ export function NewProjectPage() {
                 onChange={() => setPriorityId(p.id)}
               />
               <PriorityBadge code={p.code} level={p.level} priorities={master.priorities} size="md" />
-              <span className="np-choice-text">
-                <span className="np-choice-name">{p.name}</span>
-                {p.guideQuestion && <span className="np-choice-ask">{p.guideQuestion}</span>}
+              <span className="form-choice-text">
+                <span className="form-choice-name">{p.name}</span>
+                {p.guideQuestion && <span className="form-choice-ask">{p.guideQuestion}</span>}
               </span>
-              {p.id === priorityId && <span className="np-check" aria-hidden="true" />}
+              {p.id === priorityId && <span className="form-check" aria-hidden="true" />}
             </label>
           ))}
         </div>
         {err('priorityId')}
         {needsReason && (
-          <div className="np-group">
-            <label className="np-stack">
-              <span className="np-label">Alasan memilih {priority!.name}. Wajib diisi</span>
+          <div className="form-group">
+            <label className="form-stack">
+              <span className="form-label">Alasan memilih {priority!.name}. Wajib diisi</span>
               <textarea
-                className="np-input"
+                className="form-input"
                 rows={1}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -211,7 +210,7 @@ export function NewProjectPage() {
             </label>
           </div>
         )}
-        <p className="np-note" aria-live="polite">
+        <p className="form-note" aria-live="polite">
           {!priority
             ? 'Belum dipilih. Prioritas menentukan target SLA dan urutan di board.'
             : targets.length === 0
@@ -219,8 +218,8 @@ export function NewProjectPage() {
               : `Target SLA ${priority.code}: ${targets.map((t) => `${t.stage} ${t.days} hari`).join(', ')} kerja.`}
         </p>
         {showExamples && (
-          <div className="np-group np-table-wrap">
-            <table className="np-table">
+          <div className="form-group form-table-wrap">
+            <table className="form-table">
               <thead>
                 <tr>
                   <th scope="col">Kode</th>
@@ -242,20 +241,25 @@ export function NewProjectPage() {
         )}
       </section>
 
-      <section className="np-section">
-        <h2 className="np-heading">Pelaksanaan</h2>
-        <div className="np-group">
+      <section className="form-section">
+        <h2 className="form-heading">Pelaksanaan</h2>
+        <div className="form-group">
           <Line label="Due date" error={err('dueDate')}>
             <input
               type="date"
-              className="np-control"
+              className="form-control"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               aria-describedby={described('dueDate')}
             />
           </Line>
           <Line label="PIC" error={err('picId')}>
-            <select className="np-control" value={picId} onChange={(e) => setPicId(e.target.value)} required>
+            <select
+              className="form-control"
+              value={picId}
+              onChange={(e) => setPicId(e.target.value)}
+              required
+            >
               {!picId && <option value="">Pilih</option>}
               {master.users.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -266,7 +270,7 @@ export function NewProjectPage() {
           </Line>
           <Line label="Paket pertama" error={err('packageTypeId')}>
             <select
-              className="np-control"
+              className="form-control"
               value={packageTypeId}
               onChange={(e) => setPackageTypeId(e.target.value)}
             >
@@ -278,7 +282,11 @@ export function NewProjectPage() {
             </select>
           </Line>
           <Line label="Alur kerja" error={err('workflowId') ?? err('stageId')}>
-            <select className="np-control" value={workflowId} onChange={(e) => setWorkflowId(e.target.value)}>
+            <select
+              className="form-control"
+              value={workflowId}
+              onChange={(e) => setWorkflowId(e.target.value)}
+            >
               {workflows.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}
@@ -289,7 +297,7 @@ export function NewProjectPage() {
           <Line label="Mulai" error={err('startedAt')}>
             <input
               type="datetime-local"
-              className="np-control"
+              className="form-control"
               value={startedAt}
               onChange={(e) => setStartedAt(e.target.value)}
               aria-describedby={`${id}-start-hint`}
@@ -301,14 +309,14 @@ export function NewProjectPage() {
               inputMode="decimal"
               min={0}
               step="0.01"
-              className="np-control np-number"
+              className="form-control form-number"
               value={estimatedValue}
               onChange={(e) => setEstimatedValue(e.target.value)}
               placeholder="Opsional"
             />
           </Line>
         </div>
-        <p className="np-note" id={`${id}-start-hint`}>
+        <p className="form-note" id={`${id}-start-hint`}>
           Kosongkan Mulai kalau project dimulai sekarang. Paket lain, misalnya jasa instalasi, bisa
           ditambahkan nanti.
         </p>
@@ -319,8 +327,8 @@ export function NewProjectPage() {
 
 function Line({ label, error, children }: { label: string; error: ReactNode; children: ReactNode }) {
   return (
-    <div className="np-line-wrap">
-      <label className="np-line">
+    <div className="form-line-wrap">
+      <label className="form-line">
         <span>{label}</span>
         {children}
       </label>

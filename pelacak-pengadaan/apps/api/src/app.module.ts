@@ -13,6 +13,19 @@ import { DevController } from './dev/dev.controller.js';
 import { DevService } from './dev/dev.service.js';
 import { HealthController } from './health/health.controller.js';
 import { ReadLogInterceptor } from './log/read-log.interceptor.js';
+import { AttachmentsController } from './files/attachments.controller.js';
+import { FolderStorage, STORAGE } from './files/storage.js';
+import { PackageActions } from './packages/actions.service.js';
+import { ActionRunner } from './packages/action-runner.js';
+import {
+  CommitmentsController,
+  EventsController,
+  PackagesController,
+  PackageVendorsController,
+  ProjectChangesController,
+} from './packages/packages.controller.js';
+import { PackageReader } from './packages/read.service.js';
+import { RecordActions } from './packages/records.service.js';
 import { ProjectsController } from './projects/projects.controller.js';
 import { ProjectsService } from './projects/projects.service.js';
 
@@ -31,6 +44,12 @@ export class AppModule {
         BoardController,
         ConfigController,
         ProjectsController,
+        ProjectChangesController,
+        PackagesController,
+        PackageVendorsController,
+        CommitmentsController,
+        EventsController,
+        AttachmentsController,
         HealthController,
         // /dev hanya ada di development. Di mode lain alamatnya memang tidak terdaftar.
         ...(cfg.isDevelopment ? [DevController] : []),
@@ -41,6 +60,11 @@ export class AppModule {
         { provide: DATABASE, useValue: db },
         AuthService,
         ProjectsService,
+        { provide: STORAGE, useValue: new FolderStorage(cfg.storagePath) },
+        ActionRunner,
+        PackageActions,
+        PackageReader,
+        RecordActions,
         ...(cfg.isDevelopment ? [DevService] : []),
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: APP_INTERCEPTOR, useClass: ReadLogInterceptor },

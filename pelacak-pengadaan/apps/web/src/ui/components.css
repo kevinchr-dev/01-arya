@@ -132,3 +132,155 @@
   background: var(--field);
   font-size: var(--size-body);
 }
+
+/* ---------------------------------------------------------------- lembar (Sheet) */
+.sheet {
+  width: min(680px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-8));
+  margin: var(--space-8) auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--bg-page);
+  color: var(--text);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet-wide {
+  width: min(760px, calc(100vw - 2 * var(--space-4)));
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.sheet-body {
+  padding: var(--space-5) var(--space-5) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+html.sheet-open {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .sheet {
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+  .sheet-body {
+    padding: var(--space-3) var(--space-4) var(--space-9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-in 160ms ease-out;
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0.6;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- sakelar (Switch) */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--switch-off);
+  cursor: pointer;
+  transition: background 120ms;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 120ms;
+}
+.switch:checked {
+  background: var(--switch-on);
+}
+.switch:checked::after {
+  transform: translateX(20px);
+}
+.switch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.switch-line {
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- bukti */
+.file-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+}
+.file-drop.is-over {
+  outline: 2px dashed var(--action);
+  outline-offset: -8px;
+  background: var(--action-soft);
+}
+.file-add {
+  font-size: var(--size-row);
+}
+.file-sub {
+  font-size: var(--size-caption-sm);
+  color: var(--text-secondary);
+}
+.file-list {
+  align-self: stretch;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  border-top: 1px solid var(--line);
+}
+.file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-size {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+}
+
+/* ---------------------------------------------------------------- konfirmasi buang isian */
+.discard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.discard-actions {
+  display: flex;
+  gap: var(--space-4);
+}
+.is-danger {
+  color: var(--late-text);
+}

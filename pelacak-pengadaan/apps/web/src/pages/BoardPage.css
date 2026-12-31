@@ -232,3 +232,11 @@
     grid-auto-columns: minmax(250px, 80vw);
   }
 }
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+.card-link:hover {
+  color: var(--action);
+  text-decoration: underline;
+}

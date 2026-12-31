@@ -11,19 +11,100 @@ for (const width of [1440, 1024, 390]) {
     await loginAs(page, users().admin);
     await expect(page.getByRole('heading', { name: 'Bola sedang di siapa' })).toBeVisible();
     await expect(page.getByText('Access point Gedung A').first()).toBeVisible();
-    await page.screenshot({ path: shot(`board-pemegang-${width}`), fullPage: true });
+    await page.screenshot({ path: shot(`board-pemegang-${width}`), fullPage: true, animations: 'disabled' });
 
     await page.getByRole('button', { name: 'Panduan prioritas' }).click();
     await expect(page.getByRole('dialog', { name: 'Arti prioritas' })).toBeVisible();
-    await page.screenshot({ path: shot(`board-panduan-${width}`), fullPage: true });
+    await page.screenshot({ path: shot(`board-panduan-${width}`), fullPage: true, animations: 'disabled' });
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Tahap' }).click();
     await expect(page.getByRole('heading', { name: 'Sudah sampai tahap mana' })).toBeVisible();
-    await page.screenshot({ path: shot(`board-tahap-${width}`), fullPage: true });
+    await page.screenshot({ path: shot(`board-tahap-${width}`), fullPage: true, animations: 'disabled' });
 
     await page.getByRole('link', { name: 'Project baru' }).first().click();
     await expect(page.getByRole('heading', { name: 'Project baru' })).toBeVisible();
-    await page.screenshot({ path: shot(`project-baru-${width}`), fullPage: true });
+    await page.screenshot({ path: shot(`project-baru-${width}`), fullPage: true, animations: 'disabled' });
+  });
+}
+
+// Detail paket (gambar 05) dan follow up (04, 06, 07), ditambah layar yang belum ada di mockup.
+for (const width of [1440, 1024, 390]) {
+  test(`detail paket dan follow up di lebar ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await loginAs(page, users().admin);
+    await expect(page.getByRole('heading', { name: 'Bola sedang di siapa' })).toBeVisible();
+
+    if (width === 1440) {
+      await page.setViewportSize({ width, height: 900 });
+      await page
+        .locator('article.card', { hasText: 'Server backup' })
+        .getByRole('button', { name: /^Follow up/ })
+        .click();
+      await expect(
+        page.getByRole('dialog', { name: 'Follow up' }).getByRole('heading', { name: 'Server backup' }),
+      ).toBeVisible();
+      await page.screenshot({ path: shot('follow-up-di-atas-board-1440'), animations: 'disabled' });
+      await page.getByRole('button', { name: 'Batal' }).click();
+      await page.setViewportSize({ width, height: 1000 });
+    }
+
+    await page
+      .locator('article.card', { hasText: 'Barang, 2 RF' })
+      .getByRole('link', { name: 'Access point Gedung A' })
+      .click();
+    await expect(page.getByText('Bola sedang di')).toBeVisible();
+    await page.getByRole('button', { name: 'Detail' }).first().click();
+    await page.screenshot({ path: shot(`detail-paket-${width}`), fullPage: true, animations: 'disabled' });
+    await page.getByRole('button', { name: 'Tutup' }).first().click();
+
+    // Form lengkap: tinggi layar dibuat cukup supaya seluruh lembar terlihat seperti gambar 06 dan 07.
+    await page.setViewportSize({ width, height: width === 390 ? 2600 : 1950 });
+    await page.getByRole('link', { name: 'Follow up' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Follow up' });
+    await expect(sheet.getByText('Muncul karena paket ini punya lebih dari satu RF.')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Dijanjikan' }).click();
+    await page.screenshot({ path: shot(`follow-up-form-${width}`), animations: 'disabled' });
+    await sheet.getByLabel('Kanal').selectOption({ label: 'Telepon' });
+    await sheet.getByRole('switch', { name: 'Bola berpindah' }).check();
+    await sheet.getByLabel('Pindah ke').selectOption({ label: 'Vendor' });
+    await sheet.getByLabel('Tahap baru').selectOption({ label: 'PO/SPK terbit' });
+    await page.screenshot({ path: shot(`follow-up-telepon-bola-pindah-${width}`), animations: 'disabled' });
+    await sheet.getByRole('button', { name: 'Batal' }).click();
+    await page.getByRole('button', { name: 'Buang' }).click();
+    await page.setViewportSize({ width, height: 1000 });
+
+    if (width !== 1024) {
+      const open = async (button: string, title: string, file: string) => {
+        await page.getByRole('button', { name: button, exact: true }).first().click();
+        await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+        await page.screenshot({ path: shot(`${file}-${width}`), animations: 'disabled' });
+        await page.getByRole('dialog', { name: title }).getByRole('button', { name: 'Batal' }).click();
+        await expect(page.getByRole('dialog', { name: title })).toHaveCount(0);
+      };
+      await open('Pindah tahap', 'Pindah tahap', 'belum-ada-mockup-pindah-tahap');
+      await open('Tunda', 'Tunda paket', 'belum-ada-mockup-tunda');
+      await open('Tambah RF', 'Tambah RF', 'belum-ada-mockup-tambah-rf');
+      await page.getByRole('button', { name: /RF-2026-0142, Menunggu PO/ }).click();
+      await page.screenshot({ path: shot(`belum-ada-mockup-dokumen-rf-${width}`), animations: 'disabled' });
+      await page.getByRole('button', { name: 'Isi PO/SPK' }).click();
+      await page.screenshot({ path: shot(`belum-ada-mockup-isi-po-${width}`), animations: 'disabled' });
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal', exact: true }).click();
+      await page.getByRole('button', { name: 'Lainnya' }).click();
+      await page.screenshot({ path: shot(`belum-ada-mockup-lainnya-${width}`), animations: 'disabled' });
+      await page.getByRole('button', { name: 'Ubah project atau prioritas' }).click();
+      await page.screenshot({ path: shot(`belum-ada-mockup-ubah-project-${width}`), animations: 'disabled' });
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal', exact: true }).click();
+      await page.getByRole('button', { name: 'Detail' }).first().click();
+      await page.getByRole('button', { name: 'Koreksi entri ini' }).click();
+      await page.screenshot({ path: shot(`belum-ada-mockup-koreksi-${width}`), animations: 'disabled' });
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal', exact: true }).click();
+      await page.getByRole('button', { name: 'Hapus isi' }).first().click();
+      await page.screenshot({
+        path: shot(`belum-ada-mockup-hapus-isi-bukti-${width}`),
+        animations: 'disabled',
+      });
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal', exact: true }).click();
+    }
   });
 }

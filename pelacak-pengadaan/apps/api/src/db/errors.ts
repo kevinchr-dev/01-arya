@@ -11,6 +11,10 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   package_vendors_key: 'Vendor ini sudah diundang ke paket ini.',
   package_vendors_winner_key: 'Paket ini sudah punya pemenang.',
   packages_name_key: 'Nama paket ini sudah ada di project ini.',
+  vendors_name_key: 'Vendor dengan nama ini sudah ada. Pilih dari daftar.',
+  commitment_results_commitment_id_key: 'Janji ini sudah ditandai.',
+  attachment_redactions_attachment_id_key: 'Isi file ini sudah dihapus.',
+  idempotency_keys_user_id_key_key: 'Isian ini sedang disimpan. Tunggu sebentar.',
 };
 
 export interface MappedDbError {

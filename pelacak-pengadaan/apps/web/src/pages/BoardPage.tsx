@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useOutletContext } from 'react-router';
+import { Link, Outlet, useNavigate, useOutletContext } from 'react-router';
 import {
   packageDocument,
   PERMISSIONS,
@@ -20,7 +20,6 @@ import {
   SegmentedControl,
   SlaBar,
   slaTone,
-  useToast,
 } from '../ui/index.ts';
 import { InfoIcon } from '../ui/icons.tsx';
 import './BoardPage.css';
@@ -147,6 +146,7 @@ export function BoardPage() {
           </section>
         </>
       )}
+      <Outlet context={{ me, config }} />
     </div>
   );
 }
@@ -182,10 +182,12 @@ function docLine(i: BoardItem) {
   return `${i.packageName}, ${packageDocument(i.rfNumbers, i.poNumbers)}`;
 }
 
-function useFollowUp() {
-  const toast = useToast();
-  // Form follow up dibuat di tahap 4. Sampai saat itu tombolnya memberi tahu, bukan diam.
-  return () => toast('Form follow up belum tersedia di versi ini.');
+/** Membuka lembar follow up untuk paket kartu ini. ID paket ada di alamat, bukan pilihan di form. */
+function useFollowUp(): ((packageId: string) => void) | null {
+  const navigate = useNavigate();
+  const { me } = useOutletContext<{ me: Me }>();
+  if (!me.permissions.includes(PERMISSIONS.followupWrite)) return null;
+  return (packageId: string) => void navigate(`/follow-up/${packageId}`, { state: { inApp: true } });
 }
 
 function followLabel(i: BoardItem) {
@@ -211,7 +213,9 @@ function TodaySection({ items, master }: { items: BoardItem[]; master: MasterDat
             return (
               <li key={i.packageId} className="today-row">
                 <div className="today-main">
-                  <span className="today-title">{i.projectName}</span>
+                  <Link to={`/paket/${i.packageId}`} className="today-title card-link">
+                    {i.projectName}
+                  </Link>
                   <span className="board-muted">
                     {docLine(i)}.{' '}
                     {scheduled
@@ -220,9 +224,11 @@ function TodaySection({ items, master }: { items: BoardItem[]; master: MasterDat
                   </span>
                 </div>
                 <span className={`today-sla tone-${slaTone(i.slaStatus)}`}>{slaText(i)}</span>
-                <Button variant="neutral" aria-label={followLabel(i)} onClick={followUp}>
-                  Follow up
-                </Button>
+                {followUp && (
+                  <Button variant="neutral" aria-label={followLabel(i)} onClick={() => followUp(i.packageId)}>
+                    Follow up
+                  </Button>
+                )}
               </li>
             );
           })}
@@ -321,7 +327,11 @@ function Card({ item: i, master, groupBy }: { item: BoardItem; master: MasterDat
     <article className="card">
       <div className="card-top">
         <div className="card-title-wrap">
-          <h4 className="card-title">{i.projectName}</h4>
+          <h4 className="card-title">
+            <Link to={`/paket/${i.packageId}`} className="card-link">
+              {i.projectName}
+            </Link>
+          </h4>
           <div className="board-muted">{docLine(i)}</div>
         </div>
         <PriorityBadge
@@ -346,9 +356,16 @@ function Card({ item: i, master, groupBy }: { item: BoardItem; master: MasterDat
       ) : (
         <div className="card-note">{i.isPaused ? (i.pauseReason ?? 'Dijeda') : slaText(i)}</div>
       )}
-      <button type="button" className="card-follow" aria-label={followLabel(i)} onClick={followUp}>
-        Follow up
-      </button>
+      {followUp && (
+        <button
+          type="button"
+          className="card-follow"
+          aria-label={followLabel(i)}
+          onClick={() => followUp(i.packageId)}
+        >
+          Follow up
+        </button>
+      )}
     </article>
   );
 }
@@ -360,7 +377,9 @@ function ClosedList({ items, master }: { items: BoardItem[]; master: MasterData 
       {items.map((i) => (
         <li key={i.packageId} className="row closed-row">
           <div className="today-main">
-            <span className="today-title">{i.projectName}</span>
+            <Link to={`/paket/${i.packageId}`} className="today-title card-link">
+              {i.projectName}
+            </Link>
             <span className="board-muted">{docLine(i)}</span>
           </div>
           <PriorityBadge code={i.priorityCode} level={i.priorityLevel} priorities={master.priorities} />

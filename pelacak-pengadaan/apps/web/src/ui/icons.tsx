@@ -49,3 +49,8 @@ export const InfoIcon = () => (
     <path d="M12 11v5.5M12 7.5v.1" />
   </svg>
 );
+export const ChevronLeftIcon = () => (
+  <svg {...common} width={20} height={20}>
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+);

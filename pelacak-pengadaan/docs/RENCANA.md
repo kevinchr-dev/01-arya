@@ -10,7 +10,7 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 | 1. Fondasi | Selesai 2026-12-30. CI GitHub belum pernah berjalan (repo belum punya remote) |
 | 2. Blue-green | Selesai 2026-12-30. Diuji di komputer pengembang, belum di server sungguhan |
 | 3. Project dan board | Selesai 2026-12-30, menunggu persetujuan pemilik. Tambah paket baru ada di API; tombolnya ikut halaman detail di tahap 4 |
-| 4. Follow up dan detail | Belum |
+| 4. Follow up dan detail | Selesai 2026-12-31, menunggu persetujuan pemilik. Layar yang belum ada di mockup perlu dilihat pemilik dulu (DESAIN.md) |
 | 5. Admin | Belum |
 | 6. Log, laporan, ekspor | Belum |
 | 7. Siap dipakai | Belum |
@@ -57,15 +57,15 @@ Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah 
 - Form follow up, lampiran, detail paket, pindah tahap, tunda, lanjutkan, RF, PO/SPK, BAST, selesai, batal, janji, vendor paket, koreksi, hapus isi bukti.
 
 **Selesai jika**
-- [ ] Playwright: klik Follow up di dua kartu berbeda, masing-masing tersimpan di paket yang benar
-- [ ] Gagal di tengah penyimpanan tidak meninggalkan entri maupun file
-- [ ] Klik Simpan dua kali hanya membuat satu entri
-- [ ] Unggahan 20 MB yang sedang berjalan tetap berhasil saat deploy blue-green
-- [ ] Contoh di `db/tests/uji_skema.sql` tampil sama dengan gambar `05`: 3 hari, 6 hari, 2 hari 5 jam, 8 hari, 18 jam
-- [ ] Kejadian Jumat 17.00 menampilkan genap 1 hari pada Senin 17.00
-- [ ] Paket dengan dua RF: PO untuk salah satunya tidak membuat paket bisa ditutup, dan follow up tanpa memilih RF ditolak
-- [ ] Satu paket dijalankan dari spesifikasi sampai BAST lewat UI
-- [ ] Sama dengan gambar `04` sampai `07`
+- [x] Playwright: klik Follow up di dua kartu berbeda, masing-masing tersimpan di paket yang benar. `tests/e2e/paket.spec.ts`
+- [x] Gagal di tengah penyimpanan tidak meninggalkan entri maupun file. `apps/api/test/packages.test.ts`
+- [x] Klik Simpan dua kali hanya membuat satu entri. Tiga klik dalam satu tick di `tests/e2e/paket.spec.ts`, dua request bersamaan dengan kunci yang sama di `apps/api/test/packages.test.ts`
+- [x] Unggahan 20 MB yang sedang berjalan tetap berhasil saat deploy blue-green. `ops/uji/bluegreen.sh`: dikirim 45 detik, proxy pindah di tengahnya, file diunduh lagi lewat green dengan SHA-256 sama
+- [x] Contoh di `db/tests/uji_skema.sql` tampil sama dengan gambar `05`: 3 hari, 6 hari, 2 hari 5 jam, 8 hari, 18 jam. `apps/api/test/durations.test.ts`
+- [x] Kejadian Jumat 17.00 menampilkan genap 1 hari pada Senin 17.00. `apps/api/test/durations.test.ts`
+- [x] Paket dengan dua RF: PO untuk salah satunya tidak membuat paket bisa ditutup, dan follow up tanpa memilih RF ditolak. `apps/api/test/packages.test.ts`, form di `tests/e2e/paket.spec.ts`
+- [x] Satu paket dijalankan dari spesifikasi sampai BAST lewat UI. `tests/e2e/paket.spec.ts`
+- [x] Sama dengan gambar `04` sampai `07`. `ops/uji/tampilan-board.sh` di 1440, 1024, 390 px. Perbedaan yang disengaja tercatat di KEPUTUSAN.md tahap 4
 
 ## 5. Admin
 - Semua menu admin, termasuk vendor, kontak, role, dan izin.

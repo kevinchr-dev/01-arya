@@ -136,7 +136,21 @@ describe('GET /config', () => {
     expect(anon.status).toBe(200);
     expect(anon.body.master).toBeUndefined();
     expect(Object.keys(s.master).sort()).toEqual(
-      ['packageTypes', 'parties', 'priorities', 'slaTargets', 'stages', 'users', 'workflows'].sort(),
+      [
+        'calendar',
+        'channels',
+        'contacts',
+        'packageTypes',
+        'parties',
+        'priorities',
+        'reasons',
+        'settings',
+        'slaTargets',
+        'stages',
+        'users',
+        'vendors',
+        'workflows',
+      ].sort(),
     );
     expect(s.master.users.some((u) => u.id === s.id)).toBe(true);
   });

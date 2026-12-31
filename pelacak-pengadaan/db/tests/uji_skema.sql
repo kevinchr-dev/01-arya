@@ -211,5 +211,14 @@ SET CONSTRAINTS ALL IMMEDIATE;
 SELECT pg_temp.ok('jadwal follow up yang sudah tiba masuk daftar', is_scheduled AND NOT is_stale AND next_action = 'Tanya lagi') FROM v_followup_due WHERE package_id = :'baru';
 SELECT pg_temp.ok('paket yang sudah ditutup tidak masuk daftar', count(*) = 0) FROM v_followup_due f JOIN v_board b USING (package_id) WHERE b.outcome IS NOT NULL;
 SELECT pg_temp.ok('aplikasi bisa membaca daftar follow up', has_table_privilege('app_rw', 'v_followup_due', 'SELECT'));
+\echo '--- kunci pengulangan dan dokumen per tahap'
+INSERT INTO idempotency_keys (user_id, key, request_hash, response_status, response_body)
+  VALUES (:'uid', 'kunci-uji-1', repeat('b', 64), 201, '{"ok": true}');
+SELECT pg_temp.rejects('kunci yang sama dua kali', format($q$INSERT INTO idempotency_keys (user_id, key, request_hash, response_status, response_body) VALUES (%L, 'kunci-uji-1', repeat('c', 64), 201, '{}')$q$, :'uid'), 'duplicate key');
+SELECT pg_temp.rejects('mengubah kunci pengulangan', 'UPDATE idempotency_keys SET response_status = 200', 'permission denied');
+SELECT pg_temp.rejects('kunci terlalu pendek', format($q$INSERT INTO idempotency_keys (user_id, key, request_hash, response_status, response_body) VALUES (%L, 'x', repeat('c', 64), 201, '{}')$q$, :'uid'), 'violates check');
+SELECT pg_temp.ok('tahap bawaan menandai dokumen yang dibutuhkan',
+  (SELECT array_agg(coalesce(requires_document, '-') ORDER BY position) FROM stages)
+  = ARRAY['-', '-', '-', '-', 'rf', 'po', 'po', 'po']);
 ROLLBACK;
 \echo 'SEMUA UJI LULUS'

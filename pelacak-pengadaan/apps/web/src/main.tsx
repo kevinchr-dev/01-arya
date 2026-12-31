@@ -2,6 +2,7 @@ import '@fontsource-variable/inter';
 import './ui/tokens.css';
 import './ui/base.css';
 import './ui/components.css';
+import './ui/form.css';
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -15,6 +16,8 @@ import { DevPage } from './pages/DevPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { BoardPage } from './pages/BoardPage.tsx';
 import { NewProjectPage } from './pages/NewProjectPage.tsx';
+import { FollowUpRoute } from './pages/FollowUpSheet.tsx';
+import { PackagePage } from './pages/package/PackagePage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
 import { ErrorPage, LoadingPage, NoAccessPage, NotFoundPage } from './pages/StatusPages.tsx';
 
@@ -101,7 +104,19 @@ const router = createBrowserRouter([
   },
   {
     element: <Protected permission={[PERMISSIONS.projectRead]} />,
-    children: [{ path: '/', element: <BoardPage /> }],
+    children: [
+      {
+        path: '/',
+        element: <BoardPage />,
+        // Follow up muncul sebagai lembar di atas board, dengan alamatnya sendiri.
+        children: [{ path: 'follow-up/:packageId', element: <FollowUpRoute parent={() => '/'} /> }],
+      },
+      {
+        path: '/paket/:packageId',
+        element: <PackagePage />,
+        children: [{ path: 'follow-up', element: <FollowUpRoute parent={(id) => `/paket/${id}`} /> }],
+      },
+    ],
   },
   {
     element: <Protected permission={[PERMISSIONS.projectWrite]} bare />,
