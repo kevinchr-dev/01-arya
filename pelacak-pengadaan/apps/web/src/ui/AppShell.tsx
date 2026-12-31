@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { PERMISSIONS, type Me, type PublicConfig } from '@pelacak/shared';
 import { api, useServerVersion } from '../lib/api.ts';
+import { useBackupStatus } from '../lib/admin.ts';
+import { allowedSections } from '../pages/admin/sections.tsx';
 import { Button } from './Button.tsx';
 import { AdminIcon, BoardIcon, LogIcon, MenuIcon, SidebarIcon } from './icons.tsx';
 import './AppShell.css';
@@ -35,6 +37,26 @@ export function VersionBanner() {
       <Button variant="primary" onClick={() => window.location.reload()}>
         Muat ulang
       </Button>
+    </div>
+  );
+}
+
+/** PRD §9: peringatan di setiap halaman untuk admin kalau backup terlambat atau arsip WAL gagal. */
+function BackupBanner() {
+  const { data } = useBackupStatus(true);
+  if (!data || (!data.backupStale && !data.archiveFailing)) return null;
+  const text = [
+    data.backupStale &&
+      (data.lastSuccessAt
+        ? 'Backup berhasil terakhir sudah lebih dari 26 jam yang lalu.'
+        : 'Belum ada backup yang berhasil.'),
+    data.archiveFailing && 'Pengarsipan WAL sedang gagal, jadi perubahan terbaru belum ikut ter-backup.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className="notice notice-warn backup-banner" role="alert">
+      {text} <Link to="/admin/umum">Lihat keadaan backup</Link>
     </div>
   );
 }
@@ -124,6 +146,15 @@ export function AppShell({ me, config, children }: { me: Me; config: PublicConfi
                 {i.icon}
                 {i.label}
               </NavLink>
+              {i.to === '/admin' && location.pathname.startsWith('/admin') && (
+                <ul className="subnav" aria-label="Menu admin">
+                  {allowedSections(me).map((s) => (
+                    <li key={s.path}>
+                      <NavLink to={`/admin/${s.path}`}>{s.label}</NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
@@ -167,6 +198,7 @@ export function AppShell({ me, config, children }: { me: Me; config: PublicConfi
       <main className="main" id="isi">
         <div className="main-inner">
           <VersionBanner />
+          {has(PERMISSIONS.adminManage) && <BackupBanner />}
           {children}
         </div>
       </main>

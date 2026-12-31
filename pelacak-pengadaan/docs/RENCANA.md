@@ -11,7 +11,7 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 | 2. Blue-green | Selesai 2026-12-30. Diuji di komputer pengembang, belum di server sungguhan |
 | 3. Project dan board | Selesai 2026-12-30, menunggu persetujuan pemilik. Tambah paket baru ada di API; tombolnya ikut halaman detail di tahap 4 |
 | 4. Follow up dan detail | Selesai 2026-12-31, menunggu persetujuan pemilik. Layar yang belum ada di mockup perlu dilihat pemilik dulu (DESAIN.md) |
-| 5. Admin | Belum |
+| 5. Admin | Selesai 2026-12-31, menunggu persetujuan pemilik. Vendor dan kontak serta Role dan izin belum ada di mockup dan perlu dilihat pemilik dulu (DESAIN.md) |
 | 6. Log, laporan, ekspor | Belum |
 | 7. Siap dipakai | Belum |
 
@@ -71,10 +71,10 @@ Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah 
 - Semua menu admin, termasuk vendor, kontak, role, dan izin.
 
 **Selesai jika**
-- [ ] Menambah prioritas P5, tahap baru, dan kanal baru lewat UI, lalu memakainya sampai tersimpan, tanpa menyentuh kode
-- [ ] Mengubah target SLA tidak mengubah hitungan tahap yang sedang berjalan
-- [ ] Admin terakhir tidak bisa dinonaktifkan
-- [ ] Sama dengan gambar `10` sampai `16`
+- [x] Menambah prioritas P5, tahap baru, dan kanal baru lewat UI, lalu memakainya sampai tersimpan, tanpa menyentuh kode. `tests/e2e/admin.spec.ts` (project dengan prioritas level 5, pindah ke tahap baru, follow up lewat kanal baru), API di `apps/api/test/admin.test.ts`. Kode prioritas uji dibuat acak, bukan "P5", supaya tidak tertinggal sebagai nama data master
+- [x] Mengubah target SLA tidak mengubah hitungan tahap yang sedang berjalan. `apps/api/test/admin.test.ts`: target 4 tetap 4 setelah diubah ke 9; tahap berikutnya memakai 9
+- [x] Admin terakhir tidak bisa dinonaktifkan. Diri sendiri tidak bisa dinonaktifkan; role admin terakhir tidak bisa diganti dan izin `user.manage` tidak bisa dicabut dari role-nya; dengan dua admin, satu boleh turun. API dan `tests/e2e/admin.spec.ts`
+- [x] Sama dengan gambar `10` sampai `16`. `ops/uji/tampilan-board.sh` di 1440, 1024, 390 px. Perbedaan yang disengaja tercatat di KEPUTUSAN.md tahap 5
 
 ## 6. Log, laporan, ekspor
 **Selesai jika**

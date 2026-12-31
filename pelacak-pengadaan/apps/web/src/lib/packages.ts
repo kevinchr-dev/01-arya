@@ -68,5 +68,11 @@ export function useAction() {
     },
     [qc],
   );
-  return { submit, saving, errors, message, setMessage };
+  /** Untuk form yang tetap terbuka setelah tersimpan (admin): isian berikutnya = tindakan baru, kunci baru. */
+  const reset = useCallback(() => {
+    key.current = newKey();
+    busy.current = false;
+    setErrors({});
+  }, []);
+  return { submit, saving, errors, message, setMessage, reset };
 }

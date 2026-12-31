@@ -19,6 +19,7 @@ import { NewProjectPage } from './pages/NewProjectPage.tsx';
 import { FollowUpRoute } from './pages/FollowUpSheet.tsx';
 import { PackagePage } from './pages/package/PackagePage.tsx';
 import { PlaceholderPage } from './pages/PlaceholderPage.tsx';
+import { ADMIN_SECTIONS, AdminIndex, AdminSection } from './pages/admin/sections.tsx';
 import { ErrorPage, LoadingPage, NoAccessPage, NotFoundPage } from './pages/StatusPages.tsx';
 
 const queryClient = new QueryClient({
@@ -128,7 +129,10 @@ const router = createBrowserRouter([
   },
   {
     element: <Protected permission={[PERMISSIONS.adminManage, PERMISSIONS.userManage]} />,
-    children: [{ path: '/admin', element: <PlaceholderPage title="Admin" /> }], // scan-ok: judul halaman, bukan nama role
+    children: [
+      { path: '/admin', element: <AdminIndex /> },
+      ...ADMIN_SECTIONS.map((s) => ({ path: `/admin/${s.path}`, element: <AdminSection path={s.path} /> })),
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ]);

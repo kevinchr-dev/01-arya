@@ -28,6 +28,11 @@ import { PackageReader } from './packages/read.service.js';
 import { RecordActions } from './packages/records.service.js';
 import { ProjectsController } from './projects/projects.controller.js';
 import { ProjectsService } from './projects/projects.service.js';
+import { AccessService } from './manage/access.service.js';
+import { GeneralService } from './manage/general.service.js';
+import { ManageController } from './manage/manage.controller.js';
+import { MasterService } from './manage/master.service.js';
+import { StructureService } from './manage/structure.service.js';
 
 export interface AppOptions {
   /** Hanya untuk uji: controller tambahan. */
@@ -50,6 +55,7 @@ export class AppModule {
         CommitmentsController,
         EventsController,
         AttachmentsController,
+        ManageController,
         HealthController,
         // /dev hanya ada di development. Di mode lain alamatnya memang tidak terdaftar.
         ...(cfg.isDevelopment ? [DevController] : []),
@@ -65,6 +71,10 @@ export class AppModule {
         PackageActions,
         PackageReader,
         RecordActions,
+        StructureService,
+        MasterService,
+        AccessService,
+        GeneralService,
         ...(cfg.isDevelopment ? [DevService] : []),
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: APP_INTERCEPTOR, useClass: ReadLogInterceptor },

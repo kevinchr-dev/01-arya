@@ -1,0 +1,231 @@
+/* Admin panel (gambar 10 sampai 16). Token dan komponen sama dengan halaman lain. */
+.page-head.admin-head {
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.admin-message {
+  margin-bottom: var(--space-4);
+}
+.admin-toolbar:empty {
+  display: none;
+}
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+.admin-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5) var(--space-7) var(--space-4);
+}
+.admin-card + .admin-card,
+.admin-card + .admin-section,
+.admin-section + .admin-card {
+  margin-top: var(--space-6);
+}
+.admin-section-title {
+  font-size: var(--size-row);
+  font-weight: 600;
+  margin: var(--space-6) 0 var(--space-3);
+}
+.admin-scroll {
+  overflow-x: auto;
+}
+.admin-table {
+  display: flex;
+  flex-direction: column;
+}
+.admin-tr {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: var(--space-5);
+  min-height: 60px;
+}
+.admin-thead {
+  min-height: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line-table-head);
+}
+.admin-th {
+  color: var(--text-secondary);
+  font-size: var(--size-caption-sm);
+}
+.admin-rowgroup {
+  border-bottom: 1px solid var(--line);
+}
+.admin-rowgroup:last-child {
+  border-bottom: 0;
+}
+.admin-rowgroup.is-muted .admin-td:not(.admin-td-menu) {
+  opacity: 0.45;
+}
+.admin-td {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  font-size: var(--size-body);
+}
+.admin-td-menu {
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.admin-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-body);
+}
+.admin-input.is-narrow {
+  max-width: 76px;
+}
+.admin-input:disabled {
+  color: var(--text-secondary);
+}
+.admin-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--late-bar);
+}
+.admin-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+input.admin-input[type='color'] {
+  width: 44px;
+  padding: 4px;
+}
+.admin-cell-error {
+  margin-top: var(--space-1);
+  font-size: var(--size-caption-sm);
+}
+.admin-row-note {
+  padding: 0 0 var(--space-3);
+  font-size: var(--size-caption);
+}
+.admin-warn {
+  color: var(--near-text);
+}
+.admin-gap {
+  color: var(--late-text);
+  font-size: var(--size-caption-sm);
+}
+.admin-input.is-gap {
+  box-shadow: inset 0 0 0 1px var(--late-bar);
+}
+.admin-input.is-gap::placeholder {
+  color: var(--late-text);
+}
+.admin-notes {
+  margin-top: var(--space-6);
+  padding: 0 var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  max-width: 680px;
+}
+.admin-notes p + p {
+  margin-top: var(--space-5);
+}
+.admin-show-deleted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+}
+.admin-penanda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.admin-penanda .admin-input {
+  flex: 1;
+}
+.admin-penanda input.admin-input[type='color'] {
+  flex: none;
+}
+.admin-subtext {
+  color: var(--text-secondary);
+  font-size: var(--size-caption-sm);
+}
+.admin-status-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 2fr;
+  gap: var(--space-3) var(--space-5);
+  font-size: var(--size-body);
+}
+.admin-status-grid dt {
+  color: var(--text-secondary);
+}
+.admin-ok {
+  color: var(--switch-on);
+}
+.admin-bad {
+  color: var(--late-text);
+}
+
+/* Peringatan backup di semua halaman, untuk pengguna dengan admin.manage. */
+.backup-banner {
+  margin: 0 0 var(--space-5);
+}
+
+/* Sub menu admin di sidebar (gambar 10 sampai 16): tanpa ikon, menjorok sejajar label Admin. */
+.nav .subnav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--space-1) 0 var(--space-2);
+  padding: 0 0 0 var(--space-8);
+}
+.nav .subnav a {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font-size: var(--size-body);
+}
+
+@media (max-width: 767px) {
+  .admin-card {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+  .page-head.admin-head {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* Izin per role: sakelar berlabel, membungkus ke bawah. */
+.admin-perms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  border: 0;
+}
+.admin-perm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  font-size: var(--size-caption);
+  cursor: pointer;
+}
+.admin-perms:disabled .admin-perm {
+  opacity: 0.45;
+  cursor: default;
+}

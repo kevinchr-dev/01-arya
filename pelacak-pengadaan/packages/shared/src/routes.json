@@ -10,6 +10,15 @@
     { "path": "/ganti-password" },
     { "path": "/log" },
     { "path": "/admin" },
+    { "path": "/admin/sla" },
+    { "path": "/admin/prioritas" },
+    { "path": "/admin/alur-kerja" },
+    { "path": "/admin/kalender" },
+    { "path": "/admin/data-master" },
+    { "path": "/admin/vendor" },
+    { "path": "/admin/pengguna" },
+    { "path": "/admin/role" },
+    { "path": "/admin/umum" },
     { "path": "/dev", "devOnly": true }
   ]
 }

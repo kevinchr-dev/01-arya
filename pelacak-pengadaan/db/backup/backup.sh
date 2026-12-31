@@ -7,10 +7,12 @@ name=$(date -u +%Y%m%dT%H%M%SZ)
 tmp="$BACKUP_DIR/base/.$name"
 dst="$BACKUP_DIR/base/$name"
 
+# earliest: backup dasar tertua yang masih disimpan, awal rentang yang bisa dipulihkan (ditampilkan di Admin > Umum).
 record() {
-  live -v outcome="$1" -v name="$name" -v note="$2" <<'SQL' || say "tidak bisa mencatat hasil ke database" >&2
+  live -v outcome="$1" -v name="$name" -v note="$2" -v earliest="${3:-}" <<'SQL' || say "tidak bisa mencatat hasil ke database" >&2
 INSERT INTO system_logs (log_class, source, action, outcome, detail)
-VALUES ('write', 'worker', 'job', :'outcome', jsonb_build_object('job', 'backup', 'name', :'name', 'note', :'note'));
+VALUES ('write', 'worker', 'job', :'outcome', jsonb_strip_nulls(jsonb_build_object('job', 'backup', 'name', :'name', 'note', :'note',
+        'earliest', nullif(:'earliest', ''))));
 SQL
 }
 finish() {
@@ -76,5 +78,6 @@ if [ -n "$keep_from" ]; then
 fi
 
 step="mencatat"
-record success "pemulihan teruji, $events kejadian terbaca"
+earliest=$(for f in "$BACKUP_DIR"/base/*.siap; do basename "$f" .siap; break; done)
+record success "pemulihan teruji, $events kejadian terbaca" "$earliest"
 say "backup $name siap dipulihkan ($events kejadian terbaca)"

@@ -1,4 +1,4 @@
-// Screenshot board dan project baru di tiga lebar layar, untuk dibandingkan dengan gambar 01, 02, 03, 17, 18.
+// Screenshot board, project baru, detail, follow up, dan admin di tiga lebar layar (gambar 01 sampai 07, 10 sampai 18).
 // Hanya berjalan di stack uji berisi data contoh (ops/uji/tampilan-board.sh, E2E_CONTOH=1).
 import { expect, test } from '@playwright/test';
 import { loginAs, shot, users } from './users.ts';
@@ -105,6 +105,32 @@ for (const width of [1440, 1024, 390]) {
         animations: 'disabled',
       });
       await page.getByRole('dialog').getByRole('button', { name: 'Batal', exact: true }).click();
+    }
+  });
+}
+
+// Admin (gambar 10 sampai 16), ditambah Vendor dan kontak serta Role dan izin yang belum ada di mockup.
+const ADMIN = [
+  ['sla', 'Target SLA', 'admin-sla'],
+  ['prioritas', 'Prioritas', 'admin-prioritas'],
+  ['alur-kerja', /^Alur kerja/, 'admin-alur-kerja'],
+  ['kalender', 'Kalender kerja', 'admin-kalender'],
+  ['data-master', 'Data master', 'admin-data-master'],
+  ['pengguna', 'Pengguna dan hak akses', 'admin-pengguna'],
+  ['umum', 'Pengaturan umum', 'admin-umum'],
+  ['vendor', 'Vendor dan kontak', 'belum-ada-mockup-admin-vendor'],
+  ['role', 'Role dan izin', 'belum-ada-mockup-admin-role'],
+] as const;
+for (const width of [1440, 1024, 390]) {
+  test(`admin di lebar ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await loginAs(page, users().admin);
+    await expect(page.getByRole('heading', { name: 'Bola sedang di siapa' })).toBeVisible();
+    for (const [path, title, file] of ADMIN) {
+      await page.goto(`/admin/${path}`);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(page.locator('.admin-table').first()).toBeVisible();
+      await page.screenshot({ path: shot(`${file}-${width}`), fullPage: true, animations: 'disabled' });
     }
   });
 }

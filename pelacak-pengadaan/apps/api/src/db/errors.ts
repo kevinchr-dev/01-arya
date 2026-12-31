@@ -15,6 +15,20 @@ const UNIQUE_MESSAGES: Record<string, string> = {
   commitment_results_commitment_id_key: 'Janji ini sudah ditandai.',
   attachment_redactions_attachment_id_key: 'Isi file ini sudah dihapus.',
   idempotency_keys_user_id_key_key: 'Isian ini sedang disimpan. Tunggu sebentar.',
+  parties_name_key: 'Nama pemegang ini sudah ada.',
+  priorities_code_key: 'Kode prioritas ini sudah dipakai.',
+  priorities_level_key: 'Tingkat prioritas ini sudah dipakai prioritas lain. Muat ulang halaman.',
+  package_types_name_key: 'Nama jenis paket ini sudah ada.',
+  channels_name_key: 'Nama kanal ini sudah ada.',
+  document_types_name_key: 'Nama jenis dokumen ini sudah ada.',
+  reasons_name_key: 'Nama alasan ini sudah ada untuk jenis yang sama.',
+  workflows_name_key: 'Nama alur kerja ini sudah ada.',
+  stages_name_key: 'Nama tahap ini sudah ada di alur kerja ini.',
+  sla_policies_key: 'Target untuk kombinasi ini sudah ada. Muat ulang halaman.',
+  holidays_day_key: 'Tanggal ini sudah ada di daftar hari libur.',
+  roles_name_key: 'Nama role ini sudah ada.',
+  user_roles_key: 'Pengguna ini sudah punya role tersebut.',
+  role_permissions_key: 'Role ini sudah punya izin tersebut.',
 };
 
 export interface MappedDbError {

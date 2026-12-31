@@ -1,5 +1,5 @@
 #!/bin/sh
-# Screenshot board (gambar 01, 02, 03, 18), project baru (17), detail paket (05), follow up (04, 06, 07) berisi data contoh, di lebar 1440, 1024, 390.
+# Screenshot board (gambar 01, 02, 03, 18), project baru (17), detail paket (05), follow up (04, 06, 07), admin (10 sampai 16) berisi data contoh, di lebar 1440, 1024, 390.
 # Berjalan di stack development terpisah (project compose, port, folder backup sendiri), jadi database
 # development tidak terisi data contoh. Hasil: test-results/screens/*.png
 # Argumen opsional: spec Playwright lain yang ikut dijalankan di stack ini, misalnya tests/e2e (semua).
