@@ -13,7 +13,7 @@ Selesai berarti kriterianya terbukti lewat uji atau dilihat langsung, bukan seka
 | 4. Follow up dan detail | Selesai 2026-12-31, menunggu persetujuan pemilik. Layar yang belum ada di mockup perlu dilihat pemilik dulu (DESAIN.md) |
 | 5. Admin | Selesai 2026-12-31, menunggu persetujuan pemilik. Vendor dan kontak serta Role dan izin belum ada di mockup dan perlu dilihat pemilik dulu (DESAIN.md) |
 | 6. Log, laporan, ekspor | Selesai 2026-12-31, menunggu persetujuan pemilik. Halaman Laporan belum ada di mockup dan perlu dilihat pemilik dulu (DESAIN.md) |
-| 7. Siap dipakai | Belum |
+| 7. Siap dipakai | Sebagian: menunggu lokasi salinan di luar server |
 
 ## 1. Fondasi
 - Buktikan bagian yang sudah ada: `docker compose up` dari nol, migrasi, uji skema, dan pemulihan. Perintah di `docs/OPERASI.md` bagian 5 belum pernah dijalankan lewat Docker.
@@ -87,5 +87,5 @@ Dikerjakan selagi aplikasinya masih kecil, supaya setiap tahap berikutnya sudah 
 - Tugas harian, backup lampiran, salinan backup di luar server, HTTPS, panduan pemasangan dan pemulihan, uji tiga lebar layar, uji keyboard, pemeriksaan keamanan.
 
 **Selesai jika**
-- [ ] Server baru bisa dipulihkan ke detik tertentu hanya dari folder backup dengan mengikuti panduan, termasuk lampirannya
-- [ ] Peninjauan `docs/KEPUTUSAN.md` bersama pemilik: semua yang "sementara" sudah diputuskan
+- [x] Server baru bisa dipulihkan ke detik tertentu hanya dari folder backup dengan mengikuti panduan, termasuk lampirannya. `docs/PANDUAN.md` bagian C, `ops/uji/server-baru.sh` (lewat salinan di luar server, restic ke folder lokal), `ops/uji/pemulihan.sh`
+- [ ] Peninjauan `docs/KEPUTUSAN.md` bersama pemilik: semua yang "sementara" sudah diputuskan. Delapan butir dikunci apa adanya (2026-12-31); tersisa lokasi salinan di luar server

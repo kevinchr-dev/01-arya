@@ -26,6 +26,8 @@ export async function createApp(
     res.setHeader('X-App-Version', cfg.build.version);
     if (cfg.slot) res.setHeader('X-App-Slot', cfg.slot);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Cache-Control', 'no-store');
     next();
   });

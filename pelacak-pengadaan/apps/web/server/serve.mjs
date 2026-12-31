@@ -47,6 +47,13 @@ export async function createHandler({ appEnv, distDir, routesFile }) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader('X-Frame-Options', 'DENY');
+    // Script, data, gambar, dan font hanya dari aplikasi ini. style 'unsafe-inline' untuk atribut style React
+    // (warna titik pihak, lebar kolom). Tidak boleh dibingkai situs lain.
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
+        "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    );
   };
   const notFound = (res) => {
     res.statusCode = 404;

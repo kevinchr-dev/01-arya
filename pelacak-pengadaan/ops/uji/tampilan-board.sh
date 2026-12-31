@@ -33,6 +33,8 @@ langkah "admin dan data contoh"
 PW="tampilan-$(openssl rand -hex 8)"
 echo "$PW" | npm run cli -- buat-admin --username dimas --nama "Dimas" 2>&1 | tail -1
 UID_ADMIN=$(docker compose exec -T db sh -c 'psql -X -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id FROM users WHERE username = '"'"'dimas'"'"'"')
+# Lampiran contoh tidak punya file: muat sesudah backup pertama, yang memeriksa setiap lampiran tercatat ada di backup.
+i=0; until ls "$UJI_DIR"/backup/development/base/*.siap >/dev/null 2>&1; do i=$((i+1)); [ $i -le 180 ] || { echo "GAGAL: backup pertama tidak siap"; exit 1; }; sleep 1; done
 docker compose exec -T db sh -c 'psql -X -q -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v uid='"$UID_ADMIN" < ops/uji/contoh-board.sql
 
 [ $# -gt 0 ] || set -- tests/e2e/tampilan.spec.ts

@@ -1,10 +1,12 @@
-// Proses worker. Tahap 1: hanya memegang advisory lock, supaya selalu tepat satu worker yang aktif.
-// Tugas harian ditambahkan di tahap 7.
+// Proses worker. Memegang advisory lock, supaya selalu tepat satu worker yang aktif, lalu menjalankan tugas
+// harian: membersihkan folder file (jobs/files-sweep.ts). Backup database dan lampiran dijalankan container
+// maintenance, bukan worker, karena hanya container itu yang memegang folder backup.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { WORKER_LOCK_KEY } from '@pelacak/shared';
 import { loadConfigOrExit } from './config.js';
 import { Database } from './db/database.js';
 import { createPool } from './db/pool.js';
+import { runFilesJob } from './jobs/files-sweep.js';
 
 const cfg = loadConfigOrExit();
 const db = new Database(
@@ -40,4 +42,15 @@ while (!stopping && !release) {
   }
 }
 console.log(`Worker ${cfg.build.version} (${cfg.appEnv}) aktif`);
-setInterval(() => undefined, 60_000);
+
+const DAY = 86_400_000;
+async function daily(): Promise<void> {
+  const r = await runFilesJob(db, cfg.storagePath, cfg.backupKeepDays).catch((err: Error) => {
+    console.error('Tugas file gagal dicatat:', err.message);
+    return null;
+  });
+  console.log(r ? `Tugas file selesai: ${JSON.stringify(r)}` : 'Tugas file gagal, lihat log sistem');
+}
+// Sekali saat mulai, lalu setiap 24 jam.
+await daily();
+setInterval(() => void daily(), DAY);

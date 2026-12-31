@@ -47,10 +47,13 @@ if [ "$cmd" = terapkan ]; then
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   new="$PGDATA.baru-$stamp"
   prepare_restore "$base" "$new" "$target" promote
-  mv "$PGDATA" "$PGDATA.sebelum-$stamp"
+  # Server baru: belum ada database lama yang perlu disimpan.
+  old="(server baru, tidak ada data lama)"
+  if [ -e "$PGDATA" ]; then mv "$PGDATA" "$PGDATA.sebelum-$stamp"; old="$PGDATA.sebelum-$stamp"; fi
   mv "$new" "$PGDATA"
-  echo "$(date '+%Y-%m-%d %H:%M:%S %Z') dipulihkan ke $want, base $(basename "$base"), data lama $PGDATA.sebelum-$stamp" >> "$BACKUP_DIR/riwayat-restore.log"
-  say "siap. Nyalakan database; pemulihan berjalan saat mulai. Data lama disimpan di $PGDATA.sebelum-$stamp"
+  echo "$(date '+%Y-%m-%d %H:%M:%S %Z') dipulihkan ke $want, base $(basename "$base"), data lama $old" >> "$BACKUP_DIR/riwayat-restore.log"
+  say "siap. Nyalakan database; pemulihan berjalan saat mulai. Data lama: $old"
+  say "lalu kembalikan lampiran: docker compose run --rm restore-files"
   exit 0
 fi
 

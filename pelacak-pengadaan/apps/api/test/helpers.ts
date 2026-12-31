@@ -35,6 +35,7 @@ export function testConfig(
     trustProxy: 'loopback',
     slot: null,
     storagePath: `${process.env.TMPDIR ?? '/tmp'}/pelacak-uji-files`,
+    backupKeepDays: 14,
     migrationsDir: new URL('../../../db/migrations', import.meta.url).pathname,
     apiPort: 0,
     build: {

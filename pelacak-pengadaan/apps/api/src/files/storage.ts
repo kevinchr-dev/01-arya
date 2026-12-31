@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rm, stat } from 'node:fs/promises';
+import { link, mkdir, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -21,7 +21,9 @@ export interface Storage {
   remove(key: string): Promise<void>;
 }
 
-const KEY = /^\d{4}\/\d{2}\/[0-9a-f]{32}$/;
+export const KEY = /^\d{4}\/\d{2}\/[0-9a-f]{32}$/;
+/** Akhiran nama sementara selama file ditulis. */
+export const PARTIAL_SUFFIX = '.sebagian';
 
 export class FolderStorage implements Storage {
   constructor(private readonly root: string) {}
@@ -46,12 +48,15 @@ export class FolderStorage implements Storage {
         done(null, chunk);
       },
     });
+    // Ditulis ke nama sementara dulu, lalu ditautkan ke nama akhirnya. Penyalin backup (db/backup/lampiran.sh)
+    // melewati nama sementara, jadi tidak pernah menyalin file yang belum selesai ditulis.
+    // link() gagal kalau nama akhirnya sudah ada: file tidak pernah ditimpa.
+    const partial = `${path}${PARTIAL_SUFFIX}`;
     try {
-      // flags wx: tidak pernah menimpa file yang sudah ada.
-      await pipeline(content, meter, createWriteStream(path, { flags: 'wx' }));
-    } catch (err) {
-      await rm(path, { force: true });
-      throw err;
+      await pipeline(content, meter, createWriteStream(partial, { flags: 'wx' }));
+      await link(partial, path);
+    } finally {
+      await rm(partial, { force: true });
     }
     return { key, sizeBytes: size, sha256: hash.digest('hex') };
   }

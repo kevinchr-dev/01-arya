@@ -28,21 +28,21 @@ Jangan diubah tanpa persetujuannya.
 | Teknologi | Node.js untuk backend dan frontend, PostgreSQL, Docker |
 | ID | UUIDv7 di semua tabel |
 | Penghapusan | Soft delete untuk yang boleh dihapus, readonly untuk log |
-
-## Sementara, menunggu konfirmasi pemilik
-Kerjakan sesuai kolom ini. Buat supaya mudah diubah.
-
-| Topik | Dipakai sekarang |
-|---|---|
 | Isi bukti yang salah unggah | Pengguna dengan izin `attachment.redact` boleh menghapus isi file dengan alasan. Catatannya tetap ada |
 | Hak koreksi | Staf mengoreksi entrinya sendiri, Admin semua entri |
 | Masa simpan backup | 14 hari. Pemulihan ke detik tertentu hanya bisa di dalam rentang ini |
-| Salinan backup di luar server | Belum ada, menunggu lokasi dari pemilik |
 | Kejadian di hari libur | Hitungan mulai pukul 00.00 hari kerja berikutnya |
 | Server | Stage dan production boleh satu server, dengan database terpisah |
 | Pengingat | Hanya di dalam aplikasi. Email dan WhatsApp belum dibuat |
 | Data lama | Tidak ada fitur impor. Pengadaan yang sedang berjalan diinput manual dengan tanggal mundur |
 | Angka target SLA | Contoh, akan diisi pemilik lewat admin panel |
+
+## Sementara, menunggu konfirmasi pemilik
+Kerjakan sesuai kolom ini. Buat supaya mudah diubah. Delapan butir lainnya dikunci pemilik apa adanya pada 2026-12-31 (tahap 7).
+
+| Topik | Dipakai sekarang |
+|---|---|
+| Salinan backup di luar server | Mekanismenya siap (restic, terenkripsi, setiap jam), lokasinya belum ada. Diatur lewat `OFFSITE_REPOSITORY` di `.env` saat pemilik menentukan lokasi |
 
 ## Keputusan teknis
 | Topik | Keputusan | Alasan |
@@ -163,3 +163,15 @@ _Claude Code menambahkan di sini: tanggal, pilihan, dan alasannya._
   - Halamannya belum ada di mockup: tiga kotak ringkasan, tabel per pihak, dan tabel per tahap, dengan panel dan tabel yang sama dengan halaman Log. Menu "Laporan" di sidebar untuk `project.read`.
 - **Ekspor Excel** (exceljs): mengikuti saringan yang aktif, paling banyak 50.000 baris (lebih dari itu ditolak dengan pesan untuk mempersempit saringan). Waktu ditulis sebagai jam lokal aplikasi, karena Excel tidak mengenal zona waktu. Durasi laporan ditulis sebagai angka hari kerja (2 desimal) supaya bisa dihitung, ditambah kolom teks seperti di layar. Ekspor dicatat sebagai `write`/`export` di transaksi yang sama dengan pembacaannya, dengan `detail` berisi saringan dan jumlah baris; permintaan ekspor tidak dicatat lagi sebagai read.
 - **Tanpa login**: permintaan yang ditolak sebelum login ditulis "Tanpa login" di kolom Pengguna, bukan "Sistem".
+
+### 2026-12-31, tahap 7
+- **Tugas harian** di worker hanya pembersihan folder file (`job = files`). Pengingat tetap di dalam aplikasi lewat board (janji jatuh tempo, SLA), jadi tidak ada tugas pengingat. Tugas pertama berjalan saat worker mendapat kunci, lalu setiap 24 jam.
+- **Backup lampiran** oleh container `maintenance`, bukan worker: menyalin file baru setiap menit ke `lampiran/` di folder backup (pola kunci `YYYY/MM/<32 hex>` saja), dan backup harian gagal kalau ada lampiran tercatat yang hilang atau berbeda di backup. Folder file dipasang read-only ke maintenance. Lampiran contoh di `ops/uji/contoh-board.sql` tidak punya file, jadi backup kedua di stack tampilan akan gagal; stack itu hanya menjalankan backup pertama, sebelum data contoh dimuat.
+- **Sampah file**: file tanpa catatan dipindah ke `sampah/` setelah satu hari dan dihapus setelah `BACKUP_KEEP_DAYS` hari; file di sampah yang dirujuk lagi dikembalikan. Penyimpanan file sekarang menulis ke nama sementara (`*.sebagian`) lalu menautkannya, supaya file setengah jadi tidak pernah terlihat lengkap.
+- **Salinan di luar server dengan restic**: satu alat untuk folder (NAS/NFS, disk lain) dan S3/MinIO, terenkripsi, hanya mengirim yang berubah, dan bisa diperiksa (`restic check`). Image `pelacak-backup:18` = `postgres:18` + restic dari paket Debian. Dikirim setiap jam dan setelah backup harian. Lokasi kosong = tidak dikirim, tanpa dianggap gagal. `offsite ambil` hanya mau menulis ke folder backup yang belum berisi file.
+- **`terapkan` di server baru**: kalau folder data belum ada, tidak ada yang disisihkan. `restore-files` (root, karena menulis sebagai pemilik file aplikasi uid 1000) mengembalikan lampiran dari backup tanpa menimpa, lalu memeriksa sidik jari semua lampiran yang tercatat.
+- **Di development** folder file ada di subfolder `files/` volume (`FILES_DIR=/data/files/files` untuk maintenance dan restore-files).
+- **Uji server baru** (`ops/uji/server-baru.sh`) memakai volume Docker untuk folder backup dan lokasi luar server, bukan folder macOS. Di Docker Desktop, restic gagal membaca file lewat bind mount macOS (EIO pada pembacaan yang disela sinyal Go). Di server Linux, `BACKUP_PATH` tetap folder biasa. `offsite.sh` mematikan preemption async Go (`GODEBUG=asyncpreemptoff=1`) dan mengulang pengiriman yang tidak lengkap sampai 5 kali.
+- **HTTPS** tetap di proxy kampus. Proxy aplikasi mengirim `Strict-Transport-Security` (1 tahun, tanpa `includeSubDomains`, karena domain kampus dipakai aplikasi lain). Web mengirim `Content-Security-Policy` (`'self'` saja, `style-src 'unsafe-inline'` untuk atribut `style` React). API menambah `Referrer-Policy` dan `X-Frame-Options`.
+- **Dependensi**: `npm audit` melaporkan `unzipper` dan `uuid` lewat exceljs. Tidak diganti: `unzipper` hanya dipakai pembaca stream exceljs (aplikasi hanya menulis Excel) dan `uuid` hanya `v4()` tanpa buffer, sedangkan celahnya di v3/v5/v6 dengan buffer. Rincian di `docs/KEAMANAN.md`.
+- **Uji keyboard** (`tests/e2e/keyboard.spec.ts`): login dan pindah halaman tanpa mouse, cincin fokus terlihat, follow up dari kartu dengan keyboard, konfirmasi "Isian belum disimpan" dengan keyboard, Escape menutup dan fokus kembali ke tombol kartu. Ditemukan dan diperbaiki: lembar yang memuat data dulu kehilangan fokus (jatuh ke `<body>`) saat isinya berganti; `Sheet` sekarang mengembalikannya ke elemen pertama di lembar. Setelah elemen terakhir di lembar, Tab memberi giliran ke kontrol browser lalu kembali ke lembar, seperti `<dialog>` bawaan; halaman di belakangnya tidak pernah mendapat fokus.

@@ -53,6 +53,11 @@ SQL
 read_everything
 events=$(scratch -c "SELECT count(*) FROM project_events")
 
+# Lampiran disalin setiap menit; di sini dipastikan semuanya ada dan utuh sebelum backup dianggap berhasil.
+step="memeriksa lampiran"
+sh "$(dirname "$0")/lampiran.sh" salin
+files=$(sh "$(dirname "$0")/lampiran.sh" periksa)
+
 step="menyimpan"
 mv "$tmp" "$dst"
 date -u +%s > "$dst.siap"          # hanya backup dengan file .siap yang dipakai restore.sh
@@ -77,7 +82,9 @@ if [ -n "$keep_from" ]; then
   done
 fi
 
+sh "$(dirname "$0")/lampiran.sh" rapikan
+
 step="mencatat"
 earliest=$(for f in "$BACKUP_DIR"/base/*.siap; do basename "$f" .siap; break; done)
-record success "pemulihan teruji, $events kejadian terbaca" "$earliest"
-say "backup $name siap dipulihkan ($events kejadian terbaca)"
+record success "pemulihan teruji, $events kejadian terbaca, $files lampiran utuh" "$earliest"
+say "backup $name siap dipulihkan ($events kejadian terbaca, $files lampiran utuh)"

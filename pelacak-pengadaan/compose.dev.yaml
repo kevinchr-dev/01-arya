@@ -100,6 +100,14 @@ services:
       - ./.build-info.json:/build-info.json:ro
     entrypoint: ['/bin/sh', '/db/record-deployment.sh', '/build-info.json']
 
+  # Di development, volume files dipasang di /data dan file disimpan di subfolder files/ (STORAGE_PATH).
+  maintenance:
+    environment:
+      FILES_DIR: /data/files/files
+  restore-files:
+    environment:
+      FILES_DIR: /data/files/files
+
 volumes:
   node_modules:
   files:

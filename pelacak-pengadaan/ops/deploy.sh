@@ -93,7 +93,9 @@ pending=$(docker run --rm --entrypoint sh "pelacak-api:$TAG" -c 'ls /app/db/migr
 
 # Penyimpanan file bersama dan akun uji singkat (dibuat sekali, tidak pernah diubah dari sini).
 step="persiapan slot"
-docker volume inspect "$FILES_VOLUME" >/dev/null 2>&1 || docker volume create "$FILES_VOLUME" >/dev/null
+# Label compose: volume ini juga dipasang maintenance (compose.yaml) untuk backup lampiran.
+docker volume inspect "$FILES_VOLUME" >/dev/null 2>&1 || docker volume create \
+  --label com.docker.compose.project="$PROJECT" --label com.docker.compose.volume=files "$FILES_VOLUME" >/dev/null
 docker run --rm -u 0 -v "$FILES_VOLUME:/data/files" --entrypoint chown "pelacak-api:$TAG" node:node /data/files
 printf '%s\n' "$DEPLOY_CHECK_PASSWORD" | docker run --rm -i --network "$CORE_NETWORK" \
   -e APP_ENV -e DB_HOST=db -e DB_NAME="${DB_NAME:-pengadaan}" -e APP_DB_PASSWORD -e APP_ORIGIN \

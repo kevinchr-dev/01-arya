@@ -48,6 +48,11 @@ describe.each(['stage', 'production'])('server web, APP_ENV=%s', (appEnv) => {
     expect(asset.status).toBe(200);
     expect(asset.headers.get('x-content-type-options')).toBe('nosniff');
     expect(asset.headers.get('cache-control')).toContain('immutable');
+    const page = await get('/laporan');
+    const csp = page.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(page.headers.get('x-frame-options')).toBe('DENY');
   });
 
   it('tidak bisa keluar dari folder build', async () => {

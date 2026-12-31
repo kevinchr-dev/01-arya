@@ -22,6 +22,8 @@ export interface Config {
   /** Slot blue-green tempat proses ini berjalan; null di development dan uji. */
   slot: 'blue' | 'green' | null;
   storagePath: string;
+  /** Masa simpan backup (hari). File yatim baru dihapus dari sampah setelah selama ini. */
+  backupKeepDays: number;
   migrationsDir: string;
   apiPort: number;
   build: BuildInfo;
@@ -52,6 +54,7 @@ const schema = z.object({
   TRUST_PROXY: z.string().default(''),
   APP_SLOT: z.enum(['', 'blue', 'green'], 'APP_SLOT harus blue, green, atau kosong').default(''),
   STORAGE_PATH: z.string().min(1).default('/data/files'),
+  BACKUP_KEEP_DAYS: z.coerce.number().int().positive('BACKUP_KEEP_DAYS harus angka hari').default(14),
   MIGRATIONS_DIR: z.string().min(1).default('/app/db/migrations'),
   API_PORT: z.coerce.number().int().positive().default(3000),
   BUILD_INFO_PATH: z.string().min(1).default('/app/build-info.json'),
@@ -102,6 +105,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       e.TRUST_PROXY === '' ? false : /^\d+$/.test(e.TRUST_PROXY) ? Number(e.TRUST_PROXY) : e.TRUST_PROXY,
     slot: e.APP_SLOT === '' ? null : e.APP_SLOT,
     storagePath: e.STORAGE_PATH,
+    backupKeepDays: e.BACKUP_KEEP_DAYS,
     migrationsDir: e.MIGRATIONS_DIR,
     apiPort: e.API_PORT,
     build,

@@ -1,0 +1,21 @@
+# Khusus ops/uji/server-baru.sh. Folder backup dan lokasi "di luar server" dipasang sebagai volume Docker biasa
+# (disk Linux di dalam VM Docker), bukan bind mount ke macOS: bind mount Docker Desktop memberi EIO pada
+# pembacaan oleh program Go seperti restic. Di server Linux, BACKUP_PATH dan OFFSITE_PATH tetap folder biasa.
+services:
+  init:
+    volumes: [backup:/backup]
+  db:
+    volumes: [backup:/backup]
+  restore:
+    volumes: [backup:/backup]
+  maintenance:
+    volumes: [backup:/backup, offsite:/offsite]
+  offsite:
+    volumes: [backup:/backup, offsite:/offsite]
+  restore-files:
+    volumes: [backup:/backup]
+volumes:
+  backup:
+  offsite:
+    external: true
+    name: ${UJI_OFFSITE_VOLUME:?}

@@ -131,6 +131,9 @@ Tiga lapis perlindungan:
 - Setiap pukul 03.00 WIB: backup penuh, periksa sidik jarinya, lalu **pulihkan ke server sementara dan baca seluruh isinya**. Hanya yang lolos yang ditandai siap (`.siap`). Hasilnya dicatat di `system_logs`.
 - Kalau gagal, dicoba lagi 15 menit kemudian. Kalau server mati pada pukul 03.00, backup jalan saat menyala.
 - Disimpan 14 hari (`BACKUP_KEEP_DAYS`).
+- **Lampiran**: setiap menit, file baru disalin ke `lampiran/` di folder backup. File tidak pernah berubah, jadi yang sudah ada tidak disalin lagi. File yang isinya dihapus (`attachment.redact`) ikut dihapus dari backup. Backup harian memeriksa bahwa setiap lampiran yang tercatat ada di backup dengan sidik jari yang sama; kalau tidak, backup dianggap gagal.
+- **Folder file** dibersihkan worker setiap hari: file tanpa catatan yang lebih tua dari satu hari dipindah ke `sampah/`, dan baru dihapus setelah `BACKUP_KEEP_DAYS` hari. File yang ternyata dirujuk lagi (setelah pemulihan) dikembalikan. Hasilnya dicatat di `system_logs` (`job = files`).
+- **Salinan di luar server** (kalau `OFFSITE_REPOSITORY` diisi): setiap jam dan setelah backup harian, seluruh folder backup dikirim dengan restic, terenkripsi dengan `OFFSITE_PASSWORD`. Hanya bagian yang berubah yang dikirim. Salinan yang lebih tua dari `BACKUP_KEEP_DAYS` hari dibuang, lalu repositorinya diperiksa. Hasilnya dicatat di `system_logs` (`job = offsite`). `docker compose run --rm offsite daftar` menampilkan salinan yang ada.
 
 ### Memulihkan
 ```sh
@@ -146,6 +149,8 @@ docker compose run --rm restore buka "2026-12-30 14:05:33"
 # 3. Mengganti seluruh database. Matikan kedua slot aplikasi dulu
 docker compose stop maintenance db
 docker compose run --rm --no-deps restore terapkan "2026-12-30 14:05:33"
+docker compose up -d --wait db
+docker compose run --rm restore-files   # lampiran yang sudah dipindah ke sampah dikembalikan dari backup
 docker compose up -d
 ```
 - Semua yang tersimpan **sesudah** detik itu hilang dari database aktif, termasuk lognya. Karena itu data lama tidak dihapus, tetapi disimpan di sebelahnya sebagai `docker.sebelum-<waktu>`. Hapus manual setelah yakin.
@@ -155,7 +160,8 @@ docker compose up -d
 - Untuk salah hapus satu data, biasanya tidak perlu semua ini: soft delete tinggal dipulihkan, dan nilai lama ada di `system_logs.old_data`.
 
 ### Batasnya
-- Bawaannya, folder backup ada di server yang sama. **Kalau servernya hilang, backupnya ikut hilang.** Isi `BACKUP_PATH` dengan disk lain, dan salin folder itu ke server lain secara berkala.
-- Folder backup berisi seluruh data. Batasi aksesnya dan enkripsi salinan yang keluar dari server.
+- Bawaannya, folder backup ada di server yang sama. **Kalau servernya hilang, backupnya ikut hilang**, kecuali salinan di luar server diatur. Pemulihan di server baru: `docs/PANDUAN.md` bagian C.
+- Salinan di luar server tertinggal paling lama satu jam dari folder backup.
+- Folder backup berisi seluruh data. Batasi aksesnya. Salinan di luar server sudah terenkripsi; password-nya (`OFFSITE_PASSWORD`) harus disimpan di luar server, karena tanpa itu salinannya tidak bisa dibuka.
 - Kalau pengarsipan WAL gagal terus, WAL menumpuk di disk database. Peringatan di Admin harus ditindaklanjuti.
 - Upgrade ke versi utama PostgreSQL berikutnya butuh backup baru. Backup lama hanya bisa dipulihkan dengan versi 18.

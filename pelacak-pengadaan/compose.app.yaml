@@ -12,6 +12,8 @@ x-api-env: &api-env
   APP_ORIGIN: ${APP_ORIGIN:?isi APP_ORIGIN (alamat publik aplikasi) di .env}
   # Jumlah proxy di depan API: 1 = proxy aplikasi saja, 2 = proxy aplikasi + proxy kampus.
   TRUST_PROXY: ${TRUST_PROXY:-1}
+  # Worker: file yatim baru dihapus dari sampah setelah masa simpan backup.
+  BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
 
 services:
   api:

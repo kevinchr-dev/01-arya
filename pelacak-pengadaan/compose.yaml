@@ -14,6 +14,11 @@ x-backup-env: &backup-env
   TZ: ${BACKUP_TZ:-Asia/Jakarta}
   BACKUP_AT: "${BACKUP_AT:-03:00}"
   BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+  # Salinan di luar server (restic). Kosong = belum diatur. Lihat docs/PANDUAN.md.
+  OFFSITE_REPOSITORY: ${OFFSITE_REPOSITORY:-}
+  OFFSITE_PASSWORD: ${OFFSITE_PASSWORD:-}
+  AWS_ACCESS_KEY_ID: ${OFFSITE_S3_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${OFFSITE_S3_SECRET:-}
 
 services:
   # Menyiapkan folder supaya bisa ditulis oleh user postgres.
@@ -71,18 +76,46 @@ services:
     entrypoint: ["/bin/sh", "/db/migrate.sh"]
 
   # Tiap hari pukul BACKUP_AT: backup penuh, lalu langsung diuji dengan memulihkannya.
+  # Setiap menit: lampiran baru disalin ke folder backup. Setiap jam: salinan di luar server.
   maintenance:
-    image: postgres:18
+    image: pelacak-backup:18
+    build: db/backup
     restart: unless-stopped
     init: true
     user: postgres
     depends_on:
       migrate: { condition: service_completed_successfully }
     environment: *backup-env
+    volumes: &backup-volumes
+      - ${BACKUP_PATH:-./backup}/${APP_ENV}:/backup
+      - ./db:/db:ro
+      - files:/data/files:ro
+      # Hanya kalau salinan di luar server berupa folder (disk lain/NFS): OFFSITE_REPOSITORY=/offsite/<nama>.
+      - ${OFFSITE_PATH:-./backup/.offsite-tidak-dipakai}:/offsite
+    entrypoint: ["/bin/sh", "/db/backup/maintenance.sh"]
+
+  # docker compose run --rm offsite daftar | ambil (server baru). Lihat docs/PANDUAN.md.
+  offsite:
+    image: pelacak-backup:18
+    build: db/backup
+    profiles: [restore]
+    init: true
+    user: postgres
+    environment: *backup-env
+    volumes: *backup-volumes
+    entrypoint: ["/bin/sh", "/db/backup/offsite.sh"]
+
+  # Mengembalikan lampiran dari folder backup ke folder file. Lihat docs/PANDUAN.md.
+  restore-files:
+    image: postgres:18
+    profiles: [restore]
+    user: root
+    environment: *backup-env
     volumes:
       - ${BACKUP_PATH:-./backup}/${APP_ENV}:/backup
       - ./db:/db:ro
-    entrypoint: ["/bin/sh", "/db/backup/maintenance.sh"]
+      - files:/data/files
+    entrypoint: ["/bin/sh", "/db/backup/restore-files.sh"]
 
   # docker compose run --rm restore periksa "2026-12-30 14:05:33"
   restore:
@@ -114,3 +147,5 @@ services:
 volumes:
   proxy_aktif:
   db_data:
+  # Lampiran. Dipakai bersama kedua slot aplikasi (ops/deploy.sh memakai nama yang sama, <project>_files).
+  files:

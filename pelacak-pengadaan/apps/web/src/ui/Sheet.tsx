@@ -5,6 +5,10 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * dan fokus kembali ke tombol asal saat ditutup. Menutup lembar yang isiannya belum disimpan diputuskan
  * oleh pemanggil lewat onClose (lihat useLeaveGuard).
  */
+const FOCUSABLE =
+  'input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), ' +
+  'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+
 export function Sheet({
   label,
   onClose,
@@ -30,7 +34,18 @@ export function Sheet({
       close.current();
     };
     d.addEventListener('cancel', onCancel);
+    // Isi lembar sering berganti setelah dibuka (memuat lalu form). Elemen yang sedang fokus ikut terbuang dan fokus
+    // jatuh ke <body>, sehingga pengguna keyboard harus mulai lagi dari awal halaman. Kembalikan ke elemen pertama
+    // yang bisa difokus di lembar, seperti pilihan showModal(). Fokus yang ada di tempat lain tidak diambil.
+    const refocus = () => {
+      if (!d.open || (document.activeElement && document.activeElement !== document.body)) return;
+      const first = d.querySelector<HTMLElement>(FOCUSABLE);
+      (first ?? d).focus();
+    };
+    const watch = new MutationObserver(refocus);
+    watch.observe(d, { childList: true, subtree: true });
     return () => {
+      watch.disconnect();
       d.removeEventListener('cancel', onCancel);
       document.documentElement.classList.remove('sheet-open');
       if (d.open) d.close();
@@ -43,6 +58,7 @@ export function Sheet({
       ref={ref}
       className={wide ? 'sheet sheet-wide' : 'sheet'}
       aria-label={label}
+      tabIndex={-1}
       onPointerDown={(e) => {
         // Klik di latar gelap (di luar isi lembar) sama dengan Batal.
         if (e.target === ref.current) close.current();
